@@ -1,16 +1,9 @@
 {
-  "name": "AR Battle & Jutsu Arena",
-  "short_name": "AR Arena",
-  "start_url": "/index.html",
+  "name": "CURSED ARENA AR",
+  "short_name": "CursedAR",
+  "start_url": "./index.html",
   "display": "fullscreen",
-  "orientation": "landscape",
-  "background_color": "#05070d",
-  "theme_color": "#00f0ff",
-  "icons": [
-    {
-      "src": "https://flaticon.com",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000"
 }
