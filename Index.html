@@ -3,100 +3,206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LIGHT WARS X JUTSU AR</title>
+  <title>LIGHT WARS: JUTSU AR</title>
   <link rel="manifest" href="./manifest.json" />
+  <script src="https://unpkg.com"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body { background: #000; color: #fff; font-family: 'Segoe UI', sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
-    
-    /* Live Camera Background */
-    #camera-feed { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
-    
-    /* No-Login Viral Home Screen */
-    #menu-screen {
-      position: fixed; inset: 0; z-index: 10;
-      background: radial-gradient(circle at center, rgba(15,23,42,0.85), rgba(0,0,0,0.96));
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body { background: #000; color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+
+    /* Live Camera & Visual Layers */
+    #camera-feed { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+    #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+    #cutscene-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 25; display: none; background: #000; }
+
+    /* Anime Cutscene Fallback Overlay (Plays if MP4 is missing) */
+    #anime-fx-overlay {
+      position: fixed; inset: 0; z-index: 24; display: none; pointer-events: none;
+      align-items: center; justify-content: center; flex-direction: column; text-align: center;
+      animation: flashPulse 0.35s infinite alternate;
     }
-    h1 { font-size: 2.2rem; letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(90deg, #38bdf8, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
-    p.sub { color: #94a3b8; font-size: 0.95rem; margin-bottom: 30px; }
-    
+    @keyframes flashPulse {
+      from { transform: scale(1); filter: brightness(1); }
+      to { transform: scale(1.04); filter: brightness(1.4); }
+    }
+
+    /* No-Login Viral Main Menu */
+    #menu-screen {
+      position: fixed; inset: 0; z-index: 20;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88), rgba(0, 0, 0, 0.97));
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; overflow-y: auto;
+    }
+    h1 {
+      font-size: 2.1rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f43f5e);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
+    }
+    p.sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 20px; }
+
     .btn {
-      width: 100%; max-width: 320px; padding: 18px; margin: 10px 0; border: none; border-radius: 14px;
-      font-size: 1.1rem; font-weight: 800; color: #fff; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
-      transition: transform 0.15s;
+      width: 100%; max-width: 330px; padding: 16px; margin: 8px 0; border: none; border-radius: 14px;
+      font-size: 1.05rem; font-weight: 800; color: #fff; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+      transition: transform 0.12s;
     }
     .btn:active { transform: scale(0.96); }
-    .btn-laser { background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 0 20px rgba(56,189,248,0.4); }
-    .btn-jutsu { background: linear-gradient(135deg, #7e22ce, #ec4899); box-shadow: 0 0 20px rgba(168,85,247,0.5); }
+    .btn-laser { background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 0 22px rgba(56, 189, 248, 0.45); }
+    .btn-jutsu { background: linear-gradient(135deg, #7e22ce, #ec4899); box-shadow: 0 0 22px rgba(192, 132, 252, 0.5); }
+
+    /* 2-Player Room Box */
+    .mp-box {
+      margin-top: 14px; padding: 14px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15);
+      width: 100%; max-width: 330px;
+    }
+    .mp-title { font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px; font-weight: 800; letter-spacing: 1px; }
+    .mp-create { width: 100%; padding: 11px; border: none; border-radius: 10px; background: #10b981; color: #fff; font-weight: 800; cursor: pointer; margin-bottom: 8px; }
+    .mp-code { font-size: 1.5rem; font-weight: 900; letter-spacing: 5px; color: #38bdf8; margin: 6px 0; display: none; }
+    .mp-row { display: flex; gap: 6px; }
+    .mp-input {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: #fff; text-transform: uppercase; text-align: center; font-weight: 800; letter-spacing: 2px;
+    }
+    .mp-join { padding: 10px 16px; border: none; border-radius: 10px; background: #f59e0b; color: #000; font-weight: 800; cursor: pointer; }
+    #mp-status { font-size: 0.8rem; color: #cbd5e1; margin-top: 8px; }
 
     /* In-Game HUD */
-    #hud { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
-    .top-bar { display: flex; justify-content: space-between; padding: 16px; pointer-events: auto; }
-    .badge { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; }
-    .exit-btn { background: #ef4444; border: none; color: white; padding: 8px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; }
-    
-    /* Crosshair */
+    #hud { position: fixed; inset: 0; z-index: 10; display: none; pointer-events: none; }
+    .top-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; padding: 14px; pointer-events: auto; }
+    .badge { background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(255, 255, 255, 0.25); padding: 7px 12px; border-radius: 20px; font-weight: 800; font-size: 0.82rem; }
+    .exit-btn { background: #ef4444; border: none; color: #fff; padding: 7px 13px; border-radius: 20px; font-weight: 800; cursor: pointer; font-size: 0.82rem; }
+
     #crosshair {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 60px; height: 60px; border: 2px solid #38bdf8; border-radius: 50%;
-      box-shadow: 0 0 15px #38bdf8;
+      width: 64px; height: 64px; border: 2px solid #38bdf8; border-radius: 50%;
+      box-shadow: 0 0 18px #38bdf8; transition: transform 0.08s, border-color 0.08s;
+    }
+    #crosshair::after {
+      content: ''; position: absolute; top: 50%; left: 50%; width: 6px; height: 6px;
+      background: #f43f5e; border-radius: 50%; transform: translate(-50%, -50%);
+    }
+
+    /* Jutsu Banner & Guide */
+    #jutsu-banner {
+      position: fixed; bottom: 95px; left: 50%; transform: translateX(-50%); z-index: 30;
+      background: rgba(0, 0, 0, 0.85); padding: 12px 22px; border-radius: 999px;
+      font-weight: 900; font-size: 1rem; white-space: nowrap; display: none;
+    }
+    #jutsu-guide {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 12;
+      background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(255,255,255,0.15);
+      padding: 8px 14px; border-radius: 12px; font-size: 0.75rem; color: #e2e8f0;
+      text-align: center; width: 92%; max-width: 380px; display: none;
+    }
+
+    /* Viral Clip Recorder Button */
+    #rec-btn {
+      position: fixed; bottom: 68px; right: 16px; z-index: 15; pointer-events: auto;
+      background: rgba(239, 68, 68, 0.9); border: 2px solid #fff; color: #fff;
+      padding: 10px 14px; border-radius: 999px; font-weight: 900; font-size: 0.8rem; cursor: pointer;
     }
   </style>
 </head>
 <body>
 
   <video id="camera-feed" autoplay playsinline muted></video>
+  <canvas id="fx-canvas"></canvas>
+  <video id="cutscene-video" playsinline></video>
+  <div id="anime-fx-overlay"></div>
 
-  <!-- NO-LOGIN MAIN MENU -->
+  <!-- NO-LOGIN VIRAL MENU -->
   <div id="menu-screen">
     <h1>LIGHT WARS: JUTSU</h1>
-    <p class="sub">No Login • Instant AR Battle</p>
-    <button class="btn btn-laser" onclick="startGame('laser')">⚡ Mode 1: AR Laser Wars</button>
-    <button class="btn btn-jutsu" onclick="startGame('jutsu')">🔮 Mode 2: Hand Jutsu AR</button>
+    <p class="sub">Zero Login • Instant AR Combat</p>
+
+    <button class="btn btn-laser" id="btn-mode-laser">⚡ Mode 1: AR Laser Wars</button>
+    <button class="btn btn-jutsu" id="btn-mode-jutsu">🔮 Mode 2: Hand Jutsu AR</button>
+
+    <div class="mp-box">
+      <div class="mp-title">⚔️ 2-PLAYER ROOM (NO LOGIN)</div>
+      <button class="mp-create" id="create-room-btn">CREATE 4-LETTER CODE</button>
+      <div class="mp-code" id="room-code-display"></div>
+      <div class="mp-row">
+        <input class="mp-input" id="join-code-input" maxlength="4" placeholder="CODE" />
+        <button class="mp-join" id="join-room-btn">JOIN</button>
+      </div>
+      <div id="mp-status">Solo Mode Ready</div>
+    </div>
   </div>
 
-  <!-- GAMEPLAY HUD -->
+  <!-- IN-GAME HUD -->
   <div id="hud">
     <div class="top-bar">
       <div class="badge" id="mode-label">MODE</div>
-      <div class="badge" id="hp-label">HP: 100</div>
+      <div class="badge" id="hp-label" style="border-color:#10b981;">HP: 100</div>
+      <div class="badge" id="enemy-hp-label" style="border-color:#f43f5e;">FOE: 100</div>
+      <div class="badge" id="score-label" style="display:none;">KILLS: 0</div>
       <button class="exit-btn" onclick="location.reload()">EXIT</button>
     </div>
     <div id="crosshair"></div>
+    <button id="rec-btn">⏺ REC CLIP</button>
+    <div id="jutsu-guide">👌 Pinch = Hollow Purple • 🙌 2 Hands = Shadow Clone • ✊ High Fist = Domain Expansion</div>
   </div>
 
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+  <div id="jutsu-banner"></div>
+
+  <script type="module">
+    import * as THREE from "https://unpkg.com";
+    import { FilesetResolver, HandLandmarker } from "https://jsdelivr.net";
+
+    // Register Service Worker if present
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    async function startGame(mode) {
-      const video = document.getElementById('camera-feed');
-      // Rear camera for Laser Wars, Front camera for Hand Jutsus (or rear if preferred)
-      const facing = mode === 'jutsu' ? 'user' : 'environment';
+    // Core State
+    let currentMode = null;
+    let audioCtx = null;
+    let myHP = 100;
+    let enemyHP = 100;
+    let peer = null;
+    let conn = null;
+    let lastMyAttackTime = 0;
+    let lastMyAttackName = "";
 
+    // DOM Elements
+    const video = document.getElementById("camera-feed");
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    const banner = document.getElementById("jutsu-banner");
+    const cutsceneVideo = document.getElementById("cutscene-video");
+    const animeOverlay = document.getElementById("anime-fx-overlay");
+
+    // ============================
+    // 1. SOUND EFFECTS ENGINE
+    // ============================
+    function playSynthSFX(type) {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facing },
-          audio: false
-        });
-        video.srcObject = stream;
-        if (facing === 'user') video.style.transform = 'scaleX(-1)';
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
 
-        document.getElementById('menu-screen').style.display = 'none';
-        document.getElementById('hud').style.display = 'block';
-        document.getElementById('mode-label').innerText = mode === 'laser' ? '⚡ LASER AR' : '🔮 JUTSU AR';
-        document.getElementById('crosshair').style.display = mode === 'laser' ? 'block' : 'none';
-      } catch (err) {
-        alert('Camera blocked! Make sure you open this game on HTTPS or localhost and allow camera access.');
-      }
+        if (type === "laser") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(130, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(now + 0.14);
+        } else if (type === "jutsu") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.55);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(now + 0.6);
+        }
+      } catch (e) {}
     }
-  </script>
-  <script src="./multiplayer.js"></script>
-  <script src="./multiplayer.js"></script>
-  <script type="module" src="./laser-mode.js"></script>
-  <!-- Paste your jutsu script or <script type="module" src="./jutsu.js"></script> here -->
 
-</body>
-</html>
+    // ============================
+    // 2. START GAME & CAMERA
+    // ============================
+    async function startGame(mode) {
