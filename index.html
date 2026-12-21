@@ -57,7 +57,7 @@
       background: #0f172a; color: #fff; text-transform: uppercase; text-align: center; font-weight: 800; letter-spacing: 2px;
     }
     .mp-join { padding: 10px 16px; border: none; border-radius: 10px; background: #f59e0b; color: #000; font-weight: 800; cursor: pointer; }
-    #mp-status { font-size: 0.8rem; color: #cbd5e1; margin-top: 8px; }
+    #mp-status { font-size: 0.85rem; color: #38bdf8; margin-top: 10px; font-weight: 700; }
 
     #hud { position: fixed; inset: 0; z-index: 10; display: none; pointer-events: none; }
     .top-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; padding: 14px; pointer-events: auto; }
@@ -99,6 +99,7 @@
   <video id="cutscene-video" playsinline></video>
   <div id="anime-fx-overlay"></div>
 
+  <!-- NO-LOGIN MAIN MENU -->
   <div id="menu-screen">
     <h1>CURSED ARENA AR</h1>
     <p class="sub">Zero Login • Instant AR Combat</p>
@@ -114,10 +115,11 @@
         <input class="mp-input" id="join-code-input" maxlength="4" placeholder="CODE" />
         <button class="mp-join" id="join-room-btn">JOIN</button>
       </div>
-      <div id="mp-status">Ready • Tap any mode above</div>
+      <div id="mp-status">✅ Scripts Loaded • Tap any button</div>
     </div>
   </div>
 
+  <!-- GAMEPLAY HUD -->
   <div id="hud">
     <div class="top-bar">
       <div class="badge" id="mode-label">MODE</div>
@@ -134,6 +136,7 @@
   <div id="jutsu-banner"></div>
 
   <script src="https://unpkg.com"></script>
+
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(function() {});
@@ -196,15 +199,10 @@
 
     async function launchMode(mode) {
       currentMode = mode;
-      statusText.innerText = "Opening camera...";
+      statusText.innerText = "⏳ Requesting camera permission...";
       var facing = mode === "jutsu" ? "user" : "environment";
 
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error("Camera API unavailable");
+          throw new Error("Camera API blocked or unsupported in this browser");
         }
-        var stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facing },
-          audio: false
-        });
-        video.srcObject = stream;
