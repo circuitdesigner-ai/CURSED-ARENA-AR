@@ -10,12 +10,10 @@
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body { background: #000; color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
 
-    /* Live Camera & Visual Layers */
     #camera-feed { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
     #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
     #cutscene-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 25; display: none; background: #000; }
 
-    /* Anime Cutscene Fallback Overlay (Plays if MP4 is missing) */
     #anime-fx-overlay {
       position: fixed; inset: 0; z-index: 24; display: none; pointer-events: none;
       align-items: center; justify-content: center; flex-direction: column; text-align: center;
@@ -26,7 +24,6 @@
       to { transform: scale(1.04); filter: brightness(1.4); }
     }
 
-    /* No-Login Viral Main Menu */
     #menu-screen {
       position: fixed; inset: 0; z-index: 20;
       background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88), rgba(0, 0, 0, 0.97));
@@ -48,7 +45,6 @@
     .btn-laser { background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 0 22px rgba(56, 189, 248, 0.45); }
     .btn-jutsu { background: linear-gradient(135deg, #7e22ce, #ec4899); box-shadow: 0 0 22px rgba(192, 132, 252, 0.5); }
 
-    /* 2-Player Room Box */
     .mp-box {
       margin-top: 14px; padding: 14px; border-radius: 14px;
       background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15);
@@ -65,7 +61,6 @@
     .mp-join { padding: 10px 16px; border: none; border-radius: 10px; background: #f59e0b; color: #000; font-weight: 800; cursor: pointer; }
     #mp-status { font-size: 0.8rem; color: #cbd5e1; margin-top: 8px; }
 
-    /* In-Game HUD */
     #hud { position: fixed; inset: 0; z-index: 10; display: none; pointer-events: none; }
     .top-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; padding: 14px; pointer-events: auto; }
     .badge { background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(255, 255, 255, 0.25); padding: 7px 12px; border-radius: 20px; font-weight: 800; font-size: 0.82rem; }
@@ -81,20 +76,17 @@
       background: #f43f5e; border-radius: 50%; transform: translate(-50%, -50%);
     }
 
-    /* Jutsu Banner & Guide */
     #jutsu-banner {
-      position: fixed; bottom: 95px; left: 50%; transform: translateX(-50%); z-index: 30;
+      position: fixed; bottom: 105px; left: 50%; transform: translateX(-50%); z-index: 30;
       background: rgba(0, 0, 0, 0.85); padding: 12px 22px; border-radius: 999px;
       font-weight: 900; font-size: 1rem; white-space: nowrap; display: none;
     }
     #jutsu-guide {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 12;
-      background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(255,255,255,0.15);
-      padding: 8px 14px; border-radius: 12px; font-size: 0.75rem; color: #e2e8f0;
-      text-align: center; width: 92%; max-width: 380px; display: none;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 12;
+      background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(255,255,255,0.15);
+      padding: 8px 12px; border-radius: 12px; font-size: 0.72rem; color: #e2e8f0;
+      text-align: center; width: 94%; max-width: 400px; display: none;
     }
-
-    /* Viral Clip Recorder Button */
     #rec-btn {
       position: fixed; bottom: 68px; right: 16px; z-index: 15; pointer-events: auto;
       background: rgba(239, 68, 68, 0.9); border: 2px solid #fff; color: #fff;
@@ -109,7 +101,7 @@
   <video id="cutscene-video" playsinline></video>
   <div id="anime-fx-overlay"></div>
 
-  <!-- NO-LOGIN VIRAL MENU -->
+  <!-- NO-LOGIN MAIN MENU -->
   <div id="menu-screen">
     <h1>LIGHT WARS: JUTSU</h1>
     <p class="sub">Zero Login • Instant AR Combat</p>
@@ -129,7 +121,7 @@
     </div>
   </div>
 
-  <!-- IN-GAME HUD -->
+  <!-- GAMEPLAY HUD -->
   <div id="hud">
     <div class="top-bar">
       <div class="badge" id="mode-label">MODE</div>
@@ -140,7 +132,7 @@
     </div>
     <div id="crosshair"></div>
     <button id="rec-btn">⏺ REC CLIP</button>
-    <div id="jutsu-guide">👌 Pinch = Hollow Purple • 🙌 2 Hands = Shadow Clone • ✊ High Fist = Domain Expansion</div>
+    <div id="jutsu-guide">👌 Pinch = Hollow Purple • ☝️ Point = Red • ✌️ Peace = Chidori • ✋ Palm = Rasengan • 🙌 2 Hands = Clone • ✊ High Fist = Domain</div>
   </div>
 
   <div id="jutsu-banner"></div>
@@ -149,12 +141,10 @@
     import * as THREE from "https://unpkg.com";
     import { FilesetResolver, HandLandmarker } from "https://jsdelivr.net";
 
-    // Register Service Worker if present
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    // Core State
     let currentMode = null;
     let audioCtx = null;
     let myHP = 100;
@@ -164,7 +154,6 @@
     let lastMyAttackTime = 0;
     let lastMyAttackName = "";
 
-    // DOM Elements
     const video = document.getElementById("camera-feed");
     const fxCanvas = document.getElementById("fx-canvas");
     const fxCtx = fxCanvas.getContext("2d");
@@ -172,9 +161,7 @@
     const cutsceneVideo = document.getElementById("cutscene-video");
     const animeOverlay = document.getElementById("anime-fx-overlay");
 
-    // ============================
-    // 1. SOUND EFFECTS ENGINE
-    // ============================
+    // 1. SOUND EFFECTS
     function playSynthSFX(type) {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -202,7 +189,17 @@
       } catch (e) {}
     }
 
-    // ============================
-    // 2. START GAME & CAMERA
-    // ============================
+    // 2. CAMERA & MODE LAUNCHER
     async function startGame(mode) {
+      currentMode = mode;
+      const facing = mode === "jutsu" ? "user" : "environment";
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facing },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.style.transform = facing === "user" ? "scaleX(-1)" : "none";
+
+        document.getElementById("menu-screen").style.display = "none";
