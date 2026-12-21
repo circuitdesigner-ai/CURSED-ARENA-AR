@@ -1,0 +1,16 @@
+{
+  "name": "AR Battle & Jutsu Arena",
+  "short_name": "AR Arena",
+  "start_url": "/index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05070d",
+  "theme_color": "#00f0ff",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
