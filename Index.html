@@ -2,241 +2,96 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>AR Battle & Jutsu Arena</title>
-  <link rel="manifest" href="manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LIGHT WARS X JUTSU AR</title>
+  <link rel="manifest" href="./manifest.json" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body { background: #05070d; color: #fff; font-family: system-ui, sans-serif; overflow: hidden; }
-    #menu {
-      position: fixed; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 18px;
-      background: radial-gradient(circle at center, #111b33 0%, #05070d 100%); z-index: 20;
+    body { background: #000; color: #fff; font-family: 'Segoe UI', sans-serif; overflow: hidden; height: 100vh; width: 100vw; }
+    
+    /* Live Camera Background */
+    #camera-feed { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+    
+    /* No-Login Viral Home Screen */
+    #menu-screen {
+      position: fixed; inset: 0; z-index: 10;
+      background: radial-gradient(circle at center, rgba(15,23,42,0.85), rgba(0,0,0,0.96));
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
     }
-    h1 { font-size: 1.8rem; letter-spacing: 2px; text-transform: uppercase; color: #00f0ff; text-align: center; }
+    h1 { font-size: 2.2rem; letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(90deg, #38bdf8, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+    p.sub { color: #94a3b8; font-size: 0.95rem; margin-bottom: 30px; }
+    
     .btn {
-      width: 260px; padding: 16px; border: 2px solid #00f0ff; border-radius: 12px;
-      background: rgba(0, 240, 255, 0.12); color: #fff; font-size: 1rem;
-      font-weight: 700; letter-spacing: 1px; cursor: pointer;
+      width: 100%; max-width: 320px; padding: 18px; margin: 10px 0; border: none; border-radius: 14px;
+      font-size: 1.1rem; font-weight: 800; color: #fff; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+      transition: transform 0.15s;
     }
-    .btn.jutsu { border-color: #b44cff; background: rgba(180, 76, 255, 0.15); }
-    #hud {
-      position: fixed; inset: 0; pointer-events: none; display: none; z-index: 10;
-    }
+    .btn:active { transform: scale(0.96); }
+    .btn-laser { background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 0 20px rgba(56,189,248,0.4); }
+    .btn-jutsu { background: linear-gradient(135deg, #7e22ce, #ec4899); box-shadow: 0 0 20px rgba(168,85,247,0.5); }
+
+    /* In-Game HUD */
+    #hud { position: fixed; inset: 0; z-index: 5; display: none; pointer-events: none; }
+    .top-bar { display: flex; justify-content: space-between; padding: 16px; pointer-events: auto; }
+    .badge { background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.2); padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; }
+    .exit-btn { background: #ef4444; border: none; color: white; padding: 8px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+    
+    /* Crosshair */
     #crosshair {
-      position: absolute; top: 50%; left: 50%; width: 28px; height: 28px;
-      transform: translate(-50%, -50%); border: 2px solid #00f0ff; border-radius: 50%;
-    }
-    #stats {
-      position: absolute; top: 14px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; font-weight: 700; font-size: 1rem;
-      text-shadow: 0 2px 6px #000;
-    }
-    #prompt-msg {
-      position: absolute; bottom: 90px; width: 100%; text-align: center;
-      font-size: 1rem; font-weight: 600; color: #00f0ff; text-shadow: 0 2px 8px #000;
-    }
-    #fire-btn {
-      position: absolute; bottom: 20px; right: 24px; pointer-events: auto;
-      width: 74px; height: 74px; border-radius: 50%; border: 3px solid #ff3b5c;
-      background: rgba(255, 59, 92, 0.35); color: #fff; font-weight: 800;
-    }
-    #exit-btn {
-      position: absolute; bottom: 24px; left: 20px; pointer-events: auto;
-      padding: 10px 16px; border-radius: 8px; border: 1px solid #fff;
-      background: rgba(0,0,0,0.6); color: #fff;
-    }
-    #cam-video {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; transform: scaleX(-1); display: none; z-index: 1;
-    }
-    #fx-overlay {
-      position: fixed; inset: 0; pointer-events: none; z-index: 5;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2rem; font-weight: 900; text-transform: uppercase;
-      text-shadow: 0 0 20px #b44cff; opacity: 0; transition: opacity 0.25s;
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 60px; height: 60px; border: 2px solid #38bdf8; border-radius: 50%;
+      box-shadow: 0 0 15px #38bdf8;
     }
   </style>
 </head>
 <body>
-  <div id="menu">
-    <h1>AR Battle Arena</h1>
-    <button class="btn" id="start-blaster">1. BLASTER AR (Room Combat)</button>
-    <button class="btn jutsu" id="start-jutsu">2. JUTSU AR (Hand Signs)</button>
+
+  <video id="camera-feed" autoplay playsinline muted></video>
+
+  <!-- NO-LOGIN MAIN MENU -->
+  <div id="menu-screen">
+    <h1>LIGHT WARS: JUTSU</h1>
+    <p class="sub">No Login • Instant AR Battle</p>
+    <button class="btn btn-laser" onclick="startGame('laser')">⚡ Mode 1: AR Laser Wars</button>
+    <button class="btn btn-jutsu" onclick="startGame('jutsu')">🔮 Mode 2: Hand Jutsu AR</button>
   </div>
 
-  <video id="cam-video" autoplay playsinline muted></video>
-  <div id="fx-overlay"></div>
-
+  <!-- GAMEPLAY HUD -->
   <div id="hud">
-    <div id="stats">
-      <span id="score-txt">SCORE: 0</span>
-      <span id="wave-txt">WAVE: 1</span>
-      <span id="hp-txt">HP: 100</span>
+    <div class="top-bar">
+      <div class="badge" id="mode-label">MODE</div>
+      <div class="badge" id="hp-label">HP: 100</div>
+      <button class="exit-btn" onclick="location.reload()">EXIT</button>
     </div>
     <div id="crosshair"></div>
-    <div id="prompt-msg">Scan floor & tap screen to deploy drones!</div>
-    <button id="exit-btn">EXIT</button>
-    <button id="fire-btn">FIRE</button>
   </div>
 
-  <script type="module">
-    import * as THREE from 'https://unpkg.com';
-
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
-
-    const menu = document.getElementById('menu');
-    const hud = document.getElementById('hud');
-    const promptMsg = document.getElementById('prompt-msg');
-    const scoreTxt = document.getElementById('score-txt');
-    const waveTxt = document.getElementById('wave-txt');
-    const hpTxt = document.getElementById('hp-txt');
-    const camVideo = document.getElementById('cam-video');
-    const fxOverlay = document.getElementById('fx-overlay');
-
-    let scene, camera, renderer, reticle, hitTestSource = null, hitTestRequested = false;
-    let xrSession = null, mediaStream = null;
-    let drones = [], lasers = [], score = 0, wave = 1, hp = 100, arenaPlaced = false;
-
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTone(freq, type, dur) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(60, audioCtx.currentTime + dur);
-      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + dur);
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // MODE 1: TRUE WEBXR FLOOR-TRACKED AR SHOOTER
-    document.getElementById('start-blaster').onclick = async () => {
-      if (!navigator.xr || !(await navigator.xr.isSessionSupported('immersive-ar'))) {
-        alert('WebXR AR not supported in this browser. Open in Android Chrome with Google Play Services for AR installed.');
-        return;
-      }
-      menu.style.display = 'none';
-      hud.style.display = 'block';
-      document.getElementById('crosshair').style.display = 'block';
-      document.getElementById('fire-btn').style.display = 'block';
+    async function startGame(mode) {
+      const video = document.getElementById('camera-feed');
+      // Rear camera for Laser Wars, Front camera for Hand Jutsus (or rear if preferred)
+      const facing = mode === 'jutsu' ? 'user' : 'environment';
 
-      scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 30);
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.xr.enabled = true;
-      document.body.appendChild(renderer.domElement);
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facing },
+          audio: false
+        });
+        video.srcObject = stream;
+        if (facing === 'user') video.style.transform = 'scaleX(-1)';
 
-      const light = new THREE.HemisphereLight(0xffffff, 0x222244, 1.5);
-      scene.add(light);
-
-      reticle = new THREE.Mesh(
-        new THREE.RingGeometry(0.12, 0.16, 32).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ color: 0x00f0ff })
-      );
-      reticle.matrixAutoUpdate = false;
-      reticle.visible = false;
-      scene.add(reticle);
-
-      xrSession = await navigator.xr.requestSession('immersive-ar', {
-        requiredFeatures: ['hit-test'],
-        optionalFeatures: ['dom-overlay'],
-        domOverlay: { root: hud }
-      });
-      renderer.xr.setReferenceSpaceType('local');
-      await renderer.xr.setSession(xrSession);
-
-      const controller = renderer.xr.getController(0);
-      controller.addEventListener('select', () => {
-        if (!arenaPlaced && reticle.visible) {
-          arenaPlaced = true;
-          reticle.visible = false;
-          promptMsg.textContent = 'Arena Locked! Shoot the drones!';
-          spawnWave(reticle.matrix);
-        } else if (arenaPlaced) {
-          shootLaser();
-        }
-      });
-      scene.add(controller);
-
-      renderer.setAnimationLoop((timestamp, frame) => {
-        if (frame && !arenaPlaced) {
-          const refSpace = renderer.xr.getReferenceSpace();
-          const session = renderer.xr.getSession();
-          if (!hitTestRequested) {
-            session.requestReferenceSpace('viewer').then((viewerSpace) => {
-              session.requestHitTestSource({ space: viewerSpace }).then((src) => { hitTestSource = src; });
-            });
-            hitTestRequested = true;
-          }
-          if (hitTestSource) {
-            const hits = frame.getHitTestResults(hitTestSource);
-            if (hits.length > 0) {
-              reticle.visible = true;
-              reticle.matrix.fromArray(hits[0].getPose(refSpace).transform.matrix);
-              promptMsg.textContent = 'Surface found! Tap screen to spawn drones';
-            }
-          }
-        }
-        updateGame();
-        renderer.render(scene, camera);
-      });
-    };
-
-    function spawnWave(anchorMatrix) {
-      const origin = new THREE.Vector3().setFromMatrixPosition(anchorMatrix);
-      const count = 2 + wave;
-      for (let i = 0; i < count; i++) {
-        const drone = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.16, 1),
-          new THREE.MeshStandardMaterial({ color: 0xff2a55, emissive: 0x550011, metalness: 0.7, roughness: 0.2 })
-        );
-        const angle = (i / count) * Math.PI * 2;
-        drone.position.set(
-          origin.x + Math.cos(angle) * 1.8,
-          origin.y + 1.1 + Math.random() * 0.5,
-          origin.z + Math.sin(angle) * 1.8
-        );
-        drone.userData = { hp: 2, phase: Math.random() * 6 };
-        scene.add(drone);
-        drones.push(drone);
+        document.getElementById('menu-screen').style.display = 'none';
+        document.getElementById('hud').style.display = 'block';
+        document.getElementById('mode-label').innerText = mode === 'laser' ? '⚡ LASER AR' : '🔮 JUTSU AR';
+        document.getElementById('crosshair').style.display = mode === 'laser' ? 'block' : 'none';
+      } catch (err) {
+        alert('Camera blocked! Make sure you open this game on HTTPS or localhost and allow camera access.');
       }
     }
-
-    function shootLaser() {
-      playTone(720, 'sawtooth', 0.14);
-      const laser = new THREE.Mesh(
-        new THREE.SphereGeometry(0.03, 8, 8),
-        new THREE.MeshBasicMaterial({ color: 0x00f0ff })
-      );
-      const xrCam = renderer.xr.getCamera();
-      laser.position.setFromMatrixPosition(xrCam.matrixWorld);
-      const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(xrCam.quaternion);
-      laser.userData = { vel: dir.multiplyScalar(0.18), life: 60 };
-      scene.add(laser);
-      lasers.push(laser);
-    }
-
-    document.getElementById('fire-btn').onclick = () => { if (arenaPlaced) shootLaser(); };
-
-    function updateGame() {
-      for (let i = lasers.length - 1; i >= 0; i--) {
-        const l = lasers[i];
-        l.position.add(l.userData.vel);
-        l.userData.life--;
-        for (let j = drones.length - 1; j >= 0; j--) {
-          if (l.position.distanceTo(drones[j].position) < 0.22) {
-            drones[j].userData.hp--;
-            l.userData.life = 0;
-            playTone(300, 'square', 0.1);
-            if (drones[j].userData.hp <= 0) {
-              playTone(140, 'sawtooth', 0.35);
-              scene.remove(drones[j]);
-              drones.splice(j, 1);
-              score += 100;
-              scoreTxt.textContent = 'SCORE: ' + score;
-            }
-          }
+  </script>
+</body>
+</html>
