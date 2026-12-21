@@ -3,204 +3,129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CURSED ARENA // ARMORY & JUTSU AR</title>
+  <title>CURSED ARENA // AR</title>
   <link rel="manifest" href="./manifest.json" />
-  <style>
-    :root {
-      --cyan: #38bdf8;
-      --violet: #a855f7;
-      --crimson: #f43f5e;
-      --gold: #facc15;
-      --emerald: #10b981;
-      --glass: rgba(9, 13, 24, 0.78);
-      --border: rgba(255, 255, 255, 0.14);
-    }
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <video id="camera-feed" autoplay playsinline muted></video>
+  <canvas id="fx-canvas"></canvas>
+  <div id="vignette"></div>
+  <div id="finisher-overlay"></div>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body {
-      background: #03050a; color: #f8fafc;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow: hidden; height: 100vh; width: 100vw;
-    }
+  <div id="menu-screen">
+    <div class="pill-tag">● Zero Login • Instant AR</div>
+    <h1 class="brand">Cursed Arena</h1>
+    <p class="subtitle">Custom AR Laser Armory &amp; Hand-Sign Jutsu Combat</p>
 
-    #camera-feed { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
-    #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
-    #cutscene-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 45; display: none; background: #000; }
+    <div class="loadout-strip" id="open-armory-btn">
+      <div>
+        <div class="loadout-kicker">⚡ Equipped Loadout</div>
+        <div class="loadout-title" id="menu-gun-name">Vandal-X Pulse • Cyber Cyan</div>
+        <div class="loadout-sub" id="menu-gun-extras">Charm: Mini Hollow Orb • Finisher: Orbital Lightning</div>
+      </div>
+      <button class="btn-armory-open" type="button">ARMORY ⚙️</button>
+    </div>
 
-    #vignette {
-      position: fixed; inset: 0; z-index: 5; pointer-events: none;
-      background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.65) 100%);
-      transition: box-shadow 0.25s ease;
-    }
+    <div class="mode-grid">
+      <button class="mode-card laser" id="btn-mode-laser" type="button">
+        <div class="mode-icon">🔫</div>
+        <div class="mode-info">
+          <h3>Mode 1: AR Laser Wars</h3>
+          <p>Deploy your 3D custom gun, charm &amp; kill finisher against AR drones</p>
+        </div>
+      </button>
 
-    /* ==================== FINISHER & ANIME OVERLAY ==================== */
-    #finisher-overlay {
-      position: fixed; inset: 0; z-index: 38; display: none; pointer-events: none;
-      align-items: center; justify-content: center; flex-direction: column; text-align: center;
-      overflow: hidden;
-    }
-    .speed-lines {
-      position: absolute; inset: -50%;
-      background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.16) 0deg 2deg, transparent 2deg 12deg);
-      animation: spinLines 1.6s linear infinite;
-    }
-    @keyframes spinLines { to { transform: rotate(360deg); } }
-    .finisher-banner {
-      position: relative; z-index: 2; padding: 16px 28px;
-      border-top: 2px solid #fff; border-bottom: 2px solid #fff;
-      background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px);
-      font-size: 1.75rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase;
-      text-shadow: 0 0 24px currentColor;
-      animation: slamIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    @keyframes slamIn {
-      from { transform: scale(1.85); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
+      <button class="mode-card jutsu" id="btn-mode-jutsu" type="button">
+        <div class="mode-icon">🔮</div>
+        <div class="mode-info">
+          <h3>Mode 2: Hand Jutsu AR</h3>
+          <p>AI hand tracking for Hollow Purple, Chidori &amp; Domain Expansion</p>
+        </div>
+      </button>
+    </div>
 
-    /* ==================== HOME MENU ==================== */
-    #menu-screen {
-      position: fixed; inset: 0; z-index: 25;
-      background:
-        radial-gradient(circle at 18% 18%, rgba(168, 85, 247, 0.22), transparent 45%),
-        radial-gradient(circle at 82% 82%, rgba(56, 189, 248, 0.22), transparent 45%),
-        #050811;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 18px; overflow-y: auto;
-    }
+    <div class="mp-panel">
+      <div class="mp-header"><span>⚔️ 2-PLAYER PVP ROOM</span><span>NO ACCOUNT</span></div>
+      <button class="btn-create" id="create-room-btn" type="button">CREATE 4-LETTER ROOM</button>
+      <div class="code-banner" id="code-banner">
+        <span class="code-digits" id="room-code-display">----</span>
+        <button class="btn-share" id="share-code-btn" type="button">COPY CODE</button>
+      </div>
+      <div class="join-row">
+        <input class="code-input" id="join-code-input" maxlength="4" placeholder="CODE" />
+        <button class="btn-join" id="join-room-btn" type="button">JOIN</button>
+      </div>
+      <div id="status-line">Ready • Customize your gun in Armory or launch a mode</div>
+    </div>
+  </div>
 
-    .pill-tag {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 13px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
-      letter-spacing: 1.5px; text-transform: uppercase; color: var(--cyan);
-      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
-      margin-bottom: 10px;
-    }
-    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  <div id="armory-modal">
+    <div class="armory-top">
+      <h2>⚡ Tactical Armory</h2>
+      <button class="btn-close-armory" id="close-armory-btn" type="button">DONE ✓</button>
+    </div>
+    <div class="weapon-stage">
+      <div class="stage-gun-art" id="stage-art">🔫</div>
+      <div class="stage-gun-name" id="stage-name">Vandal-X Pulse</div>
+      <div class="subtitle" id="stage-sub" style="margin-bottom:0;">Skin: Cyber Cyan • Charm: Mini Hollow Orb</div>
+      <div class="stage-stats">
+        <div class="stat-box"><div class="stat-lbl">Damage</div><div class="stat-val" id="stat-dmg">35 DMG</div></div>
+        <div class="stat-box"><div class="stat-lbl">Fire Rate</div><div class="stat-val" id="stat-rate">RAPID</div></div>
+        <div class="stat-box"><div class="stat-lbl">Finisher</div><div class="stat-val" id="stat-fin">LIGHTNING</div></div>
+      </div>
+    </div>
+    <div class="armory-tabs">
+      <button class="a-tab active" data-tab="guns" type="button">🔫 Guns</button>
+      <button class="a-tab" data-tab="skins" type="button">🎨 Skins</button>
+      <button class="a-tab" data-tab="charms" type="button">🧿 Charms</button>
+      <button class="a-tab" data-tab="finishers" type="button">💀 Finishers</button>
+    </div>
+    <div class="armory-grid" id="armory-grid"></div>
+    <button class="btn-equip-done" id="save-loadout-btn" type="button">EQUIP LOADOUT &amp; RETURN</button>
+  </div>
 
-    h1.brand {
-      font-size: 2.2rem; font-weight: 900; letter-spacing: 2px; line-height: 1.05;
-      text-transform: uppercase; text-align: center;
-      background: linear-gradient(135deg, #ffffff 15%, #38bdf8 55%, #c084fc 90%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 4px;
-    }
-    .subtitle { color: #94a3b8; font-size: 0.82rem; margin-bottom: 16px; text-align: center; }
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hp-card">
+        <div class="hp-meta"><span>YOU</span><span id="hp-text">100</span></div>
+        <div class="hp-track"><div class="hp-fill hp-you" id="hp-bar"></div></div>
+      </div>
+      <div class="hud-pill" id="kills-pill" style="display:none;">0 KILLS</div>
+      <div class="hp-card">
+        <div class="hp-meta"><span>FOE</span><span id="foe-text">100</span></div>
+        <div class="hp-track"><div class="hp-fill hp-foe" id="foe-bar"></div></div>
+      </div>
+      <button class="btn-exit" id="exit-btn" type="button">✕</button>
+    </div>
 
-    /* Equipped Loadout Preview Strip */
-    .loadout-strip {
-      width: 100%; max-width: 370px; padding: 12px 14px; border-radius: 16px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(168,85,247,0.12));
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 12px; cursor: pointer;
-    }
-    .loadout-left { text-align: left; }
-    .loadout-kicker { font-size: 0.65rem; font-weight: 800; letter-spacing: 1.2px; color: var(--cyan); text-transform: uppercase; }
-    .loadout-title { font-size: 0.95rem; font-weight: 900; color: #fff; margin-top: 2px; }
-    .loadout-sub { font-size: 0.72rem; color: #cbd5e1; margin-top: 2px; }
-    .btn-armory-open {
-      padding: 9px 13px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(0, 0, 0, 0.55); color: #fff; font-weight: 900; font-size: 0.75rem;
-      letter-spacing: 0.8px; cursor: pointer;
-    }
+    <div id="reticle-wrap"></div>
+    <div id="toast-banner"></div>
 
-    .mode-grid { width: 100%; max-width: 370px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    <div id="active-weapon-pill">
+      <div style="font-size:1.2rem;" id="aw-ico">🔫</div>
+      <div>
+        <div class="aw-name" id="aw-title">Vandal-X Pulse</div>
+        <div class="aw-charm" id="aw-sub">🧿 Mini Hollow Orb • ⚙️ Swap</div>
+      </div>
+    </div>
 
-    .mode-card {
-      width: 100%; padding: 15px; border-radius: 16px; text-align: left;
-      background: var(--glass); backdrop-filter: blur(16px);
-      border: 1px solid var(--border); color: #fff; cursor: pointer;
-      display: flex; align-items: center; gap: 14px;
-      transition: transform 0.14s ease;
-    }
-    .mode-card:active { transform: scale(0.97); }
-    .mode-card.laser { border-color: rgba(56, 189, 248, 0.45); }
-    .mode-card.jutsu { border-color: rgba(168, 85, 247, 0.45); }
+    <div class="hud-bottom">
+      <div class="rec-row">
+        <button id="rec-btn" type="button">⏺ <span id="rec-label">REC CLIP</span></button>
+      </div>
+      <div id="jutsu-dock">
+        <div class="j-slot" data-j="purple"><span class="j-emoji">🟣</span><span class="j-name">Purple</span></div>
+        <div class="j-slot" data-j="red"><span class="j-emoji">🔴</span><span class="j-name">Red</span></div>
+        <div class="j-slot" data-j="chidori"><span class="j-emoji">⚡</span><span class="j-name">Chidori</span></div>
+        <div class="j-slot" data-j="rasengan"><span class="j-emoji">🌀</span><span class="j-name">Rasengan</span></div>
+        <div class="j-slot" data-j="clone"><span class="j-emoji">👥</span><span class="j-name">Clones</span></div>
+        <div class="j-slot" data-j="domain"><span class="j-emoji">⛩️</span><span class="j-name">Domain</span></div>
+      </div>
+    </div>
+  </div>
 
-    .mode-icon {
-      width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
-    }
-    .laser .mode-icon { background: linear-gradient(135deg, #0284c7, #38bdf8); }
-    .jutsu .mode-icon { background: linear-gradient(135deg, #7e22ce, #ec4899); }
-    .mode-info h3 { font-size: 1rem; font-weight: 800; margin-bottom: 2px; }
-    .mode-info p { font-size: 0.75rem; color: #94a3b8; line-height: 1.25; }
-
-    /* Multiplayer Panel */
-    .mp-panel {
-      width: 100%; max-width: 370px; padding: 14px; border-radius: 16px;
-      background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--border);
-    }
-    .mp-header {
-      display: flex; justify-content: space-between; font-size: 0.72rem;
-      font-weight: 800; letter-spacing: 1px; color: #94a3b8; margin-bottom: 8px;
-    }
-    .btn-create {
-      width: 100%; padding: 11px; border: none; border-radius: 11px;
-      background: linear-gradient(135deg, #059669, #10b981); color: #fff;
-      font-weight: 800; font-size: 0.85rem; cursor: pointer;
-    }
-    .code-banner {
-      display: none; margin: 8px 0; padding: 9px; border-radius: 11px;
-      background: rgba(56, 189, 248, 0.12); border: 1px dashed var(--cyan);
-      align-items: center; justify-content: space-between;
-    }
-    .code-digits { font-size: 1.45rem; font-weight: 900; letter-spacing: 6px; color: var(--cyan); padding-left: 6px; }
-    .btn-share {
-      padding: 7px 11px; border-radius: 8px; border: none; background: var(--cyan);
-      color: #03050a; font-weight: 800; font-size: 0.72rem; cursor: pointer;
-    }
-    .join-row { display: flex; gap: 8px; margin-top: 8px; }
-    .code-input {
-      flex: 1; padding: 10px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(0, 0, 0, 0.45); color: #fff; text-align: center;
-      font-weight: 900; font-size: 0.9rem; letter-spacing: 3px; text-transform: uppercase;
-    }
-    .btn-join {
-      padding: 0 16px; border: none; border-radius: 11px;
-      background: linear-gradient(135deg, #d97706, #f59e0b); color: #000;
-      font-weight: 900; font-size: 0.82rem; cursor: pointer;
-    }
-    #status-line { margin-top: 8px; font-size: 0.75rem; color: #cbd5e1; text-align: center; font-weight: 600; }
-
-    /* ==================== ARMORY MODAL (GUNS / SKINS / CHARMS / FINISHERS) ==================== */
-    #armory-modal {
-      position: fixed; inset: 0; z-index: 40; display: none;
-      background: rgba(3, 5, 12, 0.94); backdrop-filter: blur(20px);
-      flex-direction: column; padding: 18px; overflow-y: auto;
-    }
-    .armory-top {
-      display: flex; justify-content: space-between; align-items: center;
-      max-width: 440px; width: 100%; margin: 0 auto 14px;
-    }
-    .armory-top h2 {
-      font-size: 1.35rem; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase;
-      background: linear-gradient(90deg, #38bdf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .btn-close-armory {
-      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.1); color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer;
-    }
-
-    /* Live Weapon Preview Card */
-    .weapon-stage {
-      max-width: 440px; width: 100%; margin: 0 auto 14px; padding: 16px; border-radius: 18px;
-      background: radial-gradient(circle at center, rgba(56,189,248,0.16), rgba(10,14,26,0.9));
-      border: 1px solid rgba(56, 189, 248, 0.35); text-align: center;
-    }
-    .stage-gun-art { font-size: 2.8rem; margin-bottom: 6px; filter: drop-shadow(0 0 16px var(--cyan)); transition: filter 0.2s; }
-    .stage-gun-name { font-size: 1.15rem; font-weight: 900; letter-spacing: 1px; }
-    .stage-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
-    }
-    .stat-box { background: rgba(0,0,0,0.45); padding: 7px; border-radius: 10px; border: 1px solid var(--border); }
-    .stat-lbl { font-size: 0.62rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; }
-    .stat-val { font-size: 0.85rem; font-weight: 900; color: #fff; margin-top: 2px; }
-
-    /* Category Tabs */
-    .armory-tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      max-width: 440px; width: 100%; margin: 0 auto 12px;
-    }
-    .a-tab {
+  <script src="https://unpkg.com"></script>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
