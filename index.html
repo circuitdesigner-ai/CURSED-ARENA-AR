@@ -3,131 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CURSED ARENA // PRIME AR</title>
+  <title>CURSED ARENA // TACTICAL AR</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <div id="rotate-lock">
+    <div class="rot-icon">📱↻</div>
+    <h2>ROTATE TO LANDSCAPE</h2>
+    <p>Turn your phone sideways for Tactical AR Combat</p>
+  </div>
+
   <video id="camera-feed" autoplay playsinline muted></video>
   <canvas id="fx-canvas"></canvas>
+  <video id="cutscene-video" playsinline></video>
   <div id="vignette"></div>
   <div id="finisher-overlay"></div>
 
-  <main id="menu-screen">
-    <section class="hero-section reveal">
-      <div class="pill-tag">✦ ZERO LOGIN • INSTANT WEB AR</div>
-      <h1 class="brand">CURSED ARENA</h1>
-      <p class="subtitle">Scroll to customize your Sovereign Armory, select your combat protocol, and enter AR.</p>
-      <div class="scroll-cue">↓ SCROLL TO LOADOUT &amp; MODES ↓</div>
-    </section>
+  <div id="lobby-screen">
+    <header class="top-nav">
+      <div class="nav-brand">⚡ CURSED ARENA</div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-view="home" type="button">HOME</button>
+        <button class="nav-btn" data-view="armory" type="button">ARMORY</button>
+        <button class="nav-btn" data-view="pvp" type="button">2P ROOM</button>
+      </nav>
+      <div class="nav-status" id="status-line">ONLINE • NO LOGIN</div>
+    </header>
 
-    <section class="panel-card reveal" id="armory-section">
-      <div class="sec-head">
-        <span class="kicker">01 // TACTICAL ARMORY</span>
-        <span class="live-chip" id="equipped-summary">Vandal-X • Gold</span>
+    <section class="lobby-view active" id="view-home">
+      <div class="home-left">
+        <div class="weapon-kicker" id="home-rarity">LEGENDARY LOADOUT</div>
+        <h1 class="weapon-hero-title" id="home-gun-name">VIPER</h1>
+        <div class="weapon-hero-sub" id="home-skin-charm">Crimson Oni Skin • Dragon Charm • Orbital Finisher</div>
+        <div class="hero-gun-stage" id="hero-svg-box"></div>
       </div>
 
-      <div class="weapon-showcase">
-        <div class="showcase-glow" id="showcase-glow"></div>
-        <div class="showcase-ico" id="stage-art">🔫</div>
-        <div class="showcase-name" id="stage-name">Vandal-X Pulse</div>
-        <div class="showcase-sub" id="stage-sub">Royal Sovereign • Mini Hollow Orb • Orbital Lightning</div>
-      </div>
-
-      <div class="armory-tabs">
-        <button class="a-tab active" data-tab="guns" type="button">GUNS</button>
-        <button class="a-tab" data-tab="skins" type="button">SKINS</button>
-        <button class="a-tab" data-tab="charms" type="button">CHARMS</button>
-        <button class="a-tab" data-tab="finishers" type="button">FINISHERS</button>
-      </div>
-
-      <div class="armory-grid" id="armory-grid"></div>
-    </section>
-
-    <section class="panel-card reveal" id="modes-section">
-      <div class="sec-head">
-        <span class="kicker">02 // COMBAT PROTOCOL</span>
-        <span class="live-chip" style="color:#10b981;">CAMERA READY</span>
-      </div>
-
-      <button class="mode-card laser" id="btn-mode-laser" type="button">
-        <div class="mode-icon">🔫</div>
-        <div class="mode-info">
-          <h3>MODE 1: AR LASER WARS</h3>
-          <p>Deploy your 3D gun, swinging charm &amp; kill finisher in real space</p>
+      <div class="home-right">
+        <div class="mode-selector">
+          <button class="mode-pill active" id="pick-laser" type="button">⚡ MODE 1: LASER AR</button>
+          <button class="mode-pill" id="pick-jutsu" type="button">🔮 MODE 2: JUTSU AR</button>
         </div>
-        <span class="go-arrow">→</span>
-      </button>
-
-      <button class="mode-card jutsu" id="btn-mode-jutsu" type="button">
-        <div class="mode-icon">🔮</div>
-        <div class="mode-info">
-          <h3>MODE 2: HAND JUTSU AR</h3>
-          <p>Cast Hollow Purple, Chidori &amp; Domain Expansion via hand signs</p>
+        <div class="pass-card">
+          <div class="pass-badge">SEASON 1</div>
+          <div class="pass-title">CURSED ARSENAL</div>
+          <div class="pass-desc">Custom 3D Charms • Kill Cutscenes</div>
         </div>
-        <span class="go-arrow">→</span>
-      </button>
+        <button class="btn-play-main" id="btn-play" type="button">PLAY</button>
+      </div>
     </section>
 
-    <section class="panel-card reveal" id="pvp-section">
-      <div class="sec-head">
-        <span class="kicker">03 // 2-PLAYER PVP LINK</span>
-        <span class="live-chip" style="color:#f59e0b;">INSTANT CODE</span>
+    <section class="lobby-view" id="view-armory">
+      <div class="armory-bar">
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-cat="guns" type="button">GUNS</button>
+          <button class="sub-tab" data-cat="skins" type="button">SKINS</button>
+          <button class="sub-tab" data-cat="charms" type="button">CHARMS</button>
+          <button class="sub-tab" data-cat="finishers" type="button">FINISHERS</button>
+        </div>
+        <div class="equipped-tag" id="armory-equipped-txt">EQUIPPED: VIPER • CRIMSON ONI</div>
       </div>
-
-      <button class="btn-create" id="create-room-btn" type="button">GENERATE 4-LETTER ROOM CODE</button>
-
-      <div class="code-banner" id="code-banner">
-        <span class="code-digits" id="room-code-display">----</span>
-        <button class="btn-share" id="share-code-btn" type="button">COPY CODE</button>
-      </div>
-
-      <div class="join-row">
-        <input class="code-input" id="join-code-input" maxlength="4" placeholder="ENTER CODE" />
-        <button class="btn-join" id="join-room-btn" type="button">JOIN</button>
-      </div>
-
-      <div id="status-line">System Online • Tap any button above to begin</div>
+      <div class="cards-row" id="armory-cards"></div>
     </section>
-  </main>
+
+    <section class="lobby-view" id="view-pvp">
+      <div class="pvp-box">
+        <h3>⚔️ 2-PLAYER ROOM CODE (ZERO LOGIN)</h3>
+        <div class="pvp-controls">
+          <button class="btn-pvp-create" id="create-room-btn" type="button">CREATE 4-LETTER CODE</button>
+          <div class="room-code-pill" id="room-code-display">----</div>
+          <input class="pvp-input" id="join-code-input" maxlength="4" placeholder="CODE" />
+          <button class="btn-pvp-join" id="join-room-btn" type="button">JOIN</button>
+        </div>
+        <p id="pvp-msg">Create a code or enter a friend's 4-letter code, then return to HOME and tap PLAY.</p>
+      </div>
+    </section>
+  </div>
 
   <div id="hud">
     <div class="hud-top">
-      <div class="hp-card">
-        <div class="hp-meta"><span>YOU</span><span id="hp-text">100</span></div>
-        <div class="hp-track"><div class="hp-fill hp-you" id="hp-bar"></div></div>
+      <div class="hp-box">
+        <span>YOU</span>
+        <div class="hp-track"><div class="hp-fill you" id="hp-bar"></div></div>
+        <strong id="hp-text">100</strong>
       </div>
-      <div class="hud-pill" id="kills-pill" style="display:none;">0 KILLS</div>
-      <div class="hp-card">
-        <div class="hp-meta"><span>FOE</span><span id="foe-text">100</span></div>
-        <div class="hp-track"><div class="hp-fill hp-foe" id="foe-bar"></div></div>
+      <div class="hud-center-pill" id="kills-pill">0 KILLS</div>
+      <div class="hp-box">
+        <span>FOE</span>
+        <div class="hp-track"><div class="hp-fill foe" id="foe-bar"></div></div>
+        <strong id="foe-text">100</strong>
       </div>
-      <button class="btn-exit" id="exit-btn" type="button">✕</button>
+      <button class="hud-btn-sm" id="rec-btn" type="button">⏺ <span id="rec-label">REC</span></button>
+      <button class="hud-btn-exit" id="exit-btn" type="button">EXIT</button>
     </div>
 
-    <div id="reticle-wrap"></div>
+    <div id="crosshair">
+      <div class="ch-ring"></div>
+      <div class="ch-dot"></div>
+    </div>
+
     <div id="toast-banner"></div>
 
-    <div id="active-weapon-pill">
-      <span id="aw-ico" style="font-size:1.25rem;">🔫</span>
-      <div>
-        <div class="aw-name" id="aw-title">Vandal-X Pulse</div>
-        <div class="aw-charm" id="aw-sub">🔮 Mini Hollow Orb</div>
+    <div id="fps-controls">
+      <button class="btn-circle btn-aim" id="btn-aim" type="button">AIM</button>
+      <div class="right-cluster">
+        <div class="ammo-badge" id="ammo-display">30 / ∞</div>
+        <button class="btn-reload" id="btn-reload" type="button">↻</button>
+        <button class="btn-circle btn-fire" id="btn-fire" type="button">FIRE</button>
       </div>
     </div>
 
-    <div class="hud-bottom">
-      <div class="rec-row">
-        <button id="rec-btn" type="button">⏺ <span id="rec-label">REC CLIP</span></button>
-      </div>
-      <div id="jutsu-dock">
-        <button class="j-slot" data-j="purple" type="button"><span class="j-emoji">🟣</span><span class="j-name">Purple</span></button>
-        <button class="j-slot" data-j="red" type="button"><span class="j-emoji">🔴</span><span class="j-name">Red</span></button>
-        <button class="j-slot" data-j="chidori" type="button"><span class="j-emoji">⚡</span><span class="j-name">Chidori</span></button>
-        <button class="j-slot" data-j="rasengan" type="button"><span class="j-emoji">🌀</span><span class="j-name">Rasengan</span></button>
-        <button class="j-slot" data-j="clone" type="button"><span class="j-emoji">👥</span><span class="j-name">Clones</span></button>
-        <button class="j-slot" data-j="domain" type="button"><span class="j-emoji">⛩️</span><span class="j-name">Domain</span></button>
-      </div>
+    <div id="jutsu-dock">
+      <button class="j-slot" data-j="purple" type="button">🟣 PURPLE</button>
+      <button class="j-slot" data-j="red" type="button">🔴 RED</button>
+      <button class="j-slot" data-j="chidori" type="button">⚡ CHIDORI</button>
+      <button class="j-slot" data-j="rasengan" type="button">🌀 RASENGAN</button>
+      <button class="j-slot" data-j="clone" type="button">👥 CLONE</button>
+      <button class="j-slot" data-j="domain" type="button">⛩️ DOMAIN</button>
     </div>
   </div>
 
