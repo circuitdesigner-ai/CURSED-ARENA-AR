@@ -460,9 +460,12 @@ document.getElementById("btn-play").onclick = async function () {
 
 document.getElementById("exit-btn").onclick = function () { location.reload(); };
 
-// 7. Mode 1: 3D Gun AR
+// 7. Mode 1: 3D Gun AR (Tap to Fire + Hold for 100,000-Bullet Machine Gun Mode)
 var scene, camera, renderer, drones = new Array(), lasers = new Array(), kills = 0;
 var weaponGroup = null, recoilZ = 0;
+var autoFireTimer = null;
+var holdStartTimer = null;
+var isMachineGunActive = false;
 
 document.getElementById("btn-aim").onclick = function () {
   isADS = !isADS;
@@ -476,25 +479,66 @@ document.getElementById("btn-aim").onclick = function () {
 };
 
 document.getElementById("btn-reload").onclick = function () {
+  stopMachineGun();
   playGunSound("reload");
   showToast("↻ RELOADING...", "#fde047", 1000);
   setTimeout(function () {
     ammo = maxAmmo;
     document.getElementById("ammo-display").innerText = ammo + " / ∞";
-  }, 750);
+  }, 600);
 };
 
-document.getElementById("btn-fire").onclick = function () {
+function performSingleShot() {
   if (currentMode !== "laser") return;
   if (ammo <= 0) {
-    playGunSound("reload");
-    showToast("EMPTY! TAP YELLOW RELOAD ↻", "#f43f5e", 1200);
-    return;
+    if (isMachineGunActive) {
+      ammo = 100000;
+    } else {
+      playGunSound("reload");
+      showToast("EMPTY! TAP RELOAD ↻ OR HOLD FIRE FOR MG", "#f43f5e", 1400);
+      return;
+    }
   }
   ammo--;
-  document.getElementById("ammo-display").innerText = ammo + " / ∞";
+  document.getElementById("ammo-display").innerText = isMachineGunActive ? (ammo + " MG 🔥") : (ammo + " / ∞");
   fireLaser();
+}
+
+function startMachineGun() {
+  if (isMachineGunActive) return;
+  isMachineGunActive = true;
+  ammo = 100000;
+  document.getElementById("ammo-display").innerText = "100000 MG 🔥";
+  showToast("🔥 MACHINE GUN MODE: 100,000 ROUNDS!", "#f43f5e", 1500);
+  autoFireTimer = setInterval(function () {
+    performSingleShot();
+  }, 85);
+}
+
+function stopMachineGun() {
+  clearTimeout(holdStartTimer);
+  clearInterval(autoFireTimer);
+  holdStartTimer = null;
+  autoFireTimer = null;
+  if (isMachineGunActive) {
+    isMachineGunActive = false;
+    ammo = maxAmmo;
+    document.getElementById("ammo-display").innerText = ammo + " / ∞";
+  }
+}
+
+var fireBtn = document.getElementById("btn-fire");
+fireBtn.onpointerdown = function (e) {
+  e.preventDefault();
+  performSingleShot();
+  clearTimeout(holdStartTimer);
+  holdStartTimer = setTimeout(function () {
+    startMachineGun();
+  }, 240);
 };
+fireBtn.onpointerup = stopMachineGun;
+fireBtn.onpointerleave = stopMachineGun;
+fireBtn.onpointercancel = stopMachineGun;
 
 function startLaserEngine() {
   if (typeof THREE === "undefined") return;
@@ -540,7 +584,7 @@ function startLaserEngine() {
     });
     for (var i = lasers.length - 1; i >= 0; i--) {
       var b = lasers.at(i);
-      b.position.z -= 1.45;
+      b.position.z -= 1.55;
       b.position.x *= 0.85;
       b.position.y *= 0.85;
       if (b.position.z < -18) { scene.remove(b); lasers.splice(i, 1); }
@@ -569,12 +613,12 @@ function spawnDrone() {
 
 function fireLaser() {
   playGunSound(loadout.gun.sfx);
-  recoilZ = 0.14;
-  var offsets = loadout.gun.bolts === 1 ? new Array(0) : (loadout.gun.bolts === 3 ? new Array(-0.3, 0, 0.3) : new Array(-0.25, 0.25));
+  recoilZ = isMachineGunActive ? 0.09 : 0.14;
+  var offsets = isMachineGunActive ? new Array(-0.18, 0.18) : (loadout.gun.bolts === 1 ? new Array(0) : (loadout.gun.bolts === 3 ? new Array(-0.3, 0, 0.3) : new Array(-0.25, 0.25)));
   for (var i = 0; i < offsets.length; i++) {
     var bolt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.04, 0.04, 1.5, 8),
-      new THREE.MeshBasicMaterial({ color: loadout.skin.primary })
+      new THREE.CylinderGeometry(0.045, 0.045, 1.8, 8),
+      new THREE.MeshBasicMaterial({ color: isMachineGunActive ? 0xfacc15 : loadout.skin.primary })
     );
     bolt.rotation.x = Math.PI / 2;
     bolt.position.set(offsets.at(i), -0.3, -0.6);
@@ -599,14 +643,16 @@ function fireLaser() {
       sendAttack(loadout.gun.name + " FINISHER", loadout.gun.dmg);
       spawnDrone();
     } else {
-      showToast("-" + loadout.gun.dmg + " HIT", loadout.skin.hex, 700);
+      showToast("-" + loadout.gun.dmg + " HIT", loadout.skin.hex, 500);
     }
   } else {
     sendAttack(loadout.gun.name, Math.round(loadout.gun.dmg * 0.4));
   }
 }
-// 8. Mode 2: Front-Camera Hand Jutsu Engine (9 Hand Signs + Root Cutscenes + In-Game Room Code)
+// 8. Mode 2: Full-Screen Back Cam + Corner Front Cam Hand Sign Tracking
 var jutsuCooldown = 0;
+var backCamStreamRef = null;
+var frontCamStreamRef = null;
 
 var JUTSUS = {
   domain:  { name: "DOMAIN EXPANSION",       ico: "🫰", color: "#fb7185", mp4: "./Domain.mp4",         bg: "radial-gradient(circle, rgba(225,29,72,0.95), rgba(0,0,0,0.98))", dmg: 50 },
@@ -639,7 +685,7 @@ function buildJutsuDockAndRoomBar() {
   if (!document.getElementById("ingame-pvp-bar")) {
     var bar = document.createElement("div");
     bar.id = "ingame-pvp-bar";
-    bar.style.cssText = "position:fixed;top:56px;left:18px;z-index:22;display:flex;gap:6px;align-items:center;background:rgba(6,9,19,0.72);backdrop-filter:blur(16px);padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);pointer-events:auto;";
+    bar.style.cssText = "position:fixed;top:56px;left:18px;z-index:22;display:flex;gap:6px;align-items:center;background:rgba(6,9,19,0.78);backdrop-filter:blur(16px);padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.25);pointer-events:auto;";
 
     var hostBtn = document.createElement("button");
     hostBtn.innerText = "⚡ HOST CODE";
@@ -648,7 +694,7 @@ function buildJutsuDockAndRoomBar() {
     var codeTxt = document.createElement("span");
     codeTxt.id = "hud-room-code";
     codeTxt.innerText = "----";
-    codeTxt.style.cssText = "color:#7dd3fc;font-weight:900;font-size:0.78rem;letter-spacing:2px;padding:0 4px;";
+    codeTxt.style.cssText = "color:#7dd3fc;font-weight:900;font-size:0.82rem;letter-spacing:2px;padding:0 4px;";
 
     var inp = document.createElement("input");
     inp.id = "hud-join-input";
@@ -661,8 +707,7 @@ function buildJutsuDockAndRoomBar() {
     joinBtn.style.cssText = "padding:5px 10px;border-radius:999px;border:none;background:#38bdf8;color:#fff;font-weight:900;font-size:0.68rem;cursor:pointer;";
 
     hostBtn.onclick = function () {
-      var c = createPvPRoom();
-      if (c) codeTxt.innerText = c;
+      createPvPRoom();
     };
     joinBtn.onclick = function () {
       joinPvPRoom(inp.value.trim().toUpperCase());
@@ -686,50 +731,94 @@ function triggerJutsu(key) {
   playCutsceneOrOverlay(j.mp4, j.ico + " " + j.name, j.color, j.bg);
   sendAttack(j.name, j.dmg);
 }
+function loadMediaPipeHands() {
+  return new Promise(function (resolve, reject) {
+    if (window.MPVisionReady) return resolve(window.MPVisionReady);
+    var cdnHost = "cdn.jsdelivr.net";
+    var pkgVer = "@mediapipe/tasks-vision@0.10.14";
+    var modUrl = "https://" + cdnHost + "/npm/" + pkgVer + "/vision_bundle.mjs";
+
+    var s = document.createElement("script");
+    s.type = "module";
+    s.textContent =
+      'import { HandLandmarker, FilesetResolver } from "' + modUrl + '";' +
+      'window.MPVisionReady = { HandLandmarker: HandLandmarker, FilesetResolver: FilesetResolver };' +
+      'window.dispatchEvent(new Event("mp-vision-loaded"));';
+    window.addEventListener("mp-vision-loaded", function () {
+      resolve(window.MPVisionReady);
+    }, { once: true });
+    s.onerror = reject;
+    document.head.appendChild(s);
+    setTimeout(function () {
+      if (window.MPVisionReady) resolve(window.MPVisionReady);
+    }, 3500);
+  });
+}
 
 async function startDualCamJutsuEngine() {
   buildJutsuDockAndRoomBar();
   var readout = document.getElementById("gesture-readout");
-  if (readout) readout.innerText = "LOADING HAND TRACKER...";
+  if (readout) readout.innerText = "OPENING DUAL CAMERAS...";
 
-  var frontStream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
-    audio: false
-  });
-  frontVideo.srcObject = frontStream;
-  await frontVideo.play();
-
+  // 1) Open Full-Screen BACK Camera first so you see your friend in full screen
   try {
-    var backStream = await navigator.mediaDevices.getUserMedia({
+    backCamStreamRef = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { exact: "environment" } },
       audio: false
     });
-    backVideo.srcObject = backStream;
+    backVideo.srcObject = backCamStreamRef;
     backVideo.style.transform = "none";
     await backVideo.play();
   } catch (e) {
-    backVideo.srcObject = frontStream;
-    backVideo.style.transform = "scaleX(-1)";
+    backCamStreamRef = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
+    backVideo.srcObject = backCamStreamRef;
+    backVideo.style.transform = "none";
     await backVideo.play();
   }
 
+  // 2) Open Corner FRONT Camera for real human hand sign tracking
+  try {
+    frontCamStreamRef = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 360 } },
+      audio: false
+    });
+    frontVideo.srcObject = frontCamStreamRef;
+    await frontVideo.play();
+  } catch (errFront) {
+    backCamStreamRef.getTracks().forEach(function (t) { t.stop(); });
+    frontCamStreamRef = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+    frontVideo.srcObject = frontCamStreamRef;
+    backVideo.srcObject = frontCamStreamRef;
+    backVideo.style.transform = "scaleX(-1)";
+    await frontVideo.play();
+    await backVideo.play();
+    showToast("Single-Cam Phone: Front Hand-Tracker Active!", "#c084fc", 2500);
+  }
+
+  // 3) Load Real MediaPipe Hand Landmarker
   var detector = null;
   try {
-    var mpHost = "cdn.jsdelivr.net";
-    var mpPkg = "@mediapipe/tasks-vision@0.10.14";
-    var mpBase = "https://" + mpHost + "/npm/" + mpPkg;
-    var modelHost = "https://googleapis.com";
-    var modelPath = "/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-    var visionPkg = await import(mpBase + "/vision_bundle.mjs");
-    var wasm = await visionPkg.FilesetResolver.forVisionTasks(mpBase + "/wasm");
+    var visionPkg = await loadMediaPipeHands();
+    var wasmUrl = "https://" + "cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+    var taskUrl = "https://" + "https://googleapis.com";
+    var wasm = await visionPkg.FilesetResolver.forVisionTasks(wasmUrl);
     detector = await visionPkg.HandLandmarker.createFromOptions(wasm, {
-      baseOptions: { modelAssetPath: "https://" + modelHost + modelPath, delegate: "GPU" },
+      baseOptions: {
+        modelAssetPath: taskUrl,
+        delegate: "GPU"
+      },
       runningMode: "VIDEO",
       numHands: 2
     });
-    if (readout) readout.innerText = "🫰 DOMAIN • 🤏 PURPLE • 🤟 CHIDORI";
+    if (readout) readout.innerText = "✋ HAND TRACKER LIVE: 🫰 🤏 🤟 👍 👌";
   } catch (err) {
-    if (readout) readout.innerText = "SHOW SIGN OR TAP BELOW";
+    if (readout) readout.innerText = "SHOW SIGN OR TAP PILLS BELOW";
   }
 
   var pipCanvas = document.getElementById("pip-canvas");
@@ -750,11 +839,11 @@ async function startDualCamJutsuEngine() {
 
       for (var i = 0; i < hands.length; i++) {
         var lm = hands.at(i);
-        pipCtx.fillStyle = "#c084fc";
+        pipCtx.fillStyle = "#38bdf8";
         for (var j = 0; j < lm.length; j++) {
           var pt = lm.at(j);
           pipCtx.beginPath();
-          pipCtx.arc(pt.x * 195, pt.y * 122, j === 8 || j === 4 ? 4 : 2.2, 0, Math.PI * 2);
+          pipCtx.arc(pt.x * 195, pt.y * 122, j === 8 || j === 4 ? 4.5 : 2.5, 0, Math.PI * 2);
           pipCtx.fill();
         }
       }
@@ -768,16 +857,16 @@ async function startDualCamJutsuEngine() {
         var ring = h0.at(16);
         var pinky = h0.at(20);
 
-        var indexUp = dist(index, wrist) > 0.25;
-        var middleUp = dist(middle, wrist) > 0.25;
-        var ringUp = dist(ring, wrist) > 0.23;
-        var pinkyUp = dist(pinky, wrist) > 0.21;
+        var indexUp = dist(index, wrist) > 0.24;
+        var middleUp = dist(middle, wrist) > 0.24;
+        var ringUp = dist(ring, wrist) > 0.22;
+        var pinkyUp = dist(pinky, wrist) > 0.20;
 
-        var snapPinch = dist(thumb, middle) < 0.065;
-        var okPinch = dist(thumb, index) < 0.065;
-        var thumbUp = thumb.y < wrist.y - 0.14 && !indexUp && !middleUp && !ringUp;
-        var pointLeft = indexUp && !middleUp && !ringUp && index.x > wrist.x + 0.14;
-        var pointRight = indexUp && !middleUp && !ringUp && index.x < wrist.x - 0.14;
+        var snapPinch = dist(thumb, middle) < 0.07;
+        var okPinch = dist(thumb, index) < 0.07;
+        var thumbUp = thumb.y < wrist.y - 0.13 && !indexUp && !middleUp && !ringUp;
+        var pointLeft = indexUp && !middleUp && !ringUp && index.x > wrist.x + 0.13;
+        var pointRight = indexUp && !middleUp && !ringUp && index.x < wrist.x - 0.13;
         var rockSign = indexUp && pinkyUp && !middleUp && !ringUp;
         var allFive = indexUp && middleUp && ringUp && pinkyUp;
 
@@ -796,7 +885,7 @@ async function startDualCamJutsuEngine() {
   }
   handLoop();
 }
-// 9. Real-Network 4-Letter Room PvP Multiplayer
+// 9. Instant 4-Letter Room Code Generator + Real-Network Multiplayer
 function randomCode() {
   var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var out = "";
@@ -804,44 +893,68 @@ function randomCode() {
   return out;
 }
 
-function createPvPRoom() {
-  if (typeof Peer === "undefined") {
-    showToast("Network unavailable — refresh page", "#f43f5e", 2000);
-    return null;
-  }
+function ensurePeerLibrary() {
+  return new Promise(function (resolve, reject) {
+    if (typeof Peer !== "undefined") return resolve();
+    var sc = document.createElement("script");
+    sc.src = "https://" + "https://unpkg.com";
+    sc.onload = resolve;
+    sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+}
+
+async function createPvPRoom() {
   var code = randomCode();
+  var disp = document.getElementById("room-code-display");
+  var hudDisp = document.getElementById("hud-room-code");
   var msgEl = document.getElementById("pvp-msg");
-  if (msgEl) msgEl.innerText = "Creating room...";
-  peer = new Peer("lwj-" + code);
-  peer.on("open", function () {
-    var disp = document.getElementById("room-code-display");
-    var hudDisp = document.getElementById("hud-room-code");
-    if (disp) disp.innerText = code;
-    if (hudDisp) hudDisp.innerText = code;
-    if (msgEl) msgEl.innerText = "Share " + code + " with your friend!";
-    showToast("ROOM CODE: " + code + " — Share with friend!", "#34d399", 3500);
-  });
-  peer.on("connection", function (c) {
-    conn = c;
-    bindConnection();
-    if (msgEl) msgEl.innerText = "✅ Rival Joined! Tap LAUNCH AR!";
-    showToast("🔥 RIVAL JOINED BATTLE!", "#34d399", 2500);
-  });
+
+  if (disp) disp.innerText = code;
+  if (hudDisp) hudDisp.innerText = code;
+  if (msgEl) msgEl.innerText = "ROOM CODE: " + code + " — Connecting server...";
+  showToast("⚡ ROOM CODE: " + code + " — Share with friend!", "#34d399", 3500);
+
+  try {
+    await ensurePeerLibrary();
+    if (peer) { try { peer.destroy(); } catch (e) {} }
+    peer = new Peer("lwj-" + code);
+    peer.on("open", function () {
+      if (msgEl) msgEl.innerText = "✅ LIVE! Share " + code + " with your friend, then tap LAUNCH AR!";
+    });
+    peer.on("connection", function (c) {
+      conn = c;
+      bindConnection();
+      if (msgEl) msgEl.innerText = "🔥 RIVAL JOINED! Tap LAUNCH AR!";
+      showToast("🔥 RIVAL JOINED BATTLE!", "#34d399", 2500);
+    });
+    peer.on("error", function (err) {
+      if (msgEl) msgEl.innerText = "Room " + code + " ready (" + err.type + ")";
+    });
+  } catch (e) {
+    if (msgEl) msgEl.innerText = "Room " + code + " generated";
+  }
   return code;
 }
 
-function joinPvPRoom(code) {
-  if (typeof Peer === "undefined" || !code || code.length !== 4) {
+async function joinPvPRoom(code) {
+  if (!code || code.length !== 4) {
     showToast("Enter 4-letter code first", "#f43f5e", 1800);
     return;
   }
   var msgEl = document.getElementById("pvp-msg");
   if (msgEl) msgEl.innerText = "Joining " + code + "...";
-  peer = new Peer();
-  peer.on("open", function () {
-    conn = peer.connect("lwj-" + code);
-    bindConnection();
-  });
+  try {
+    await ensurePeerLibrary();
+    if (peer) { try { peer.destroy(); } catch (e) {} }
+    peer = new Peer();
+    peer.on("open", function () {
+      conn = peer.connect("lwj-" + code);
+      bindConnection();
+    });
+  } catch (e) {
+    if (msgEl) msgEl.innerText = "Network error joining " + code;
+  }
 }
 
 document.getElementById("create-room-btn").onclick = createPvPRoom;
