@@ -1,8 +1,8 @@
-// 1. Real Uploaded Audio (Exact paths matching assets/sfx/)
+// 1. Real Uploaded Audio (Root folder paths matching your GitHub repo)
 var SFX = {
-  reload: new Audio("./assets/sfx/reload.mp3"),
-  light: new Audio("./assets/sfx/fire-light.mp3"),
-  heavy: new Audio("./assets/sfx/fire-heavy.mp3")
+  reload: new Audio("./reload.mp3"),
+  light: new Audio("./fire-light.mp3"),
+  heavy: new Audio("./fire-heavy.mp3")
 };
 
 function playGunSound(kind) {
@@ -15,7 +15,7 @@ function playGunSound(kind) {
   } catch (e) {}
 }
 
-// 2. Massive 3D Armory Catalog (30 Guns, 40 Skins, 30 Charms + Exact MP4 Cutscenes)
+// 2. Massive 3D Armory Catalog (30 Guns, 40 Skins, 30 Charms + Root MP4 Cutscenes)
 var BASE_GUN_ARCHETYPES = [
   { id: "vandal", name: "Vandal-X", rarity: "ASSAULT RIFLE", dmg: 40, mag: 30, bolts: 2, sfx: "light", barrel: 1.15, scope: "holo" },
   { id: "phantom", name: "Phantom-V", rarity: "SILENCED CARBINE", dmg: 35, mag: 35, bolts: 3, sfx: "light", barrel: 1.05, scope: "dot" },
@@ -100,12 +100,12 @@ var ARMORY = {
   skins: generatedSkins,
   charms: generatedCharms,
   finishers: [
-    { id: "chidori", name: "CHIDORI STRIKE", ico: "⚡", color: "#38bdf8", mp4: "./assets/sfx/Chidori.mp4", bg: "radial-gradient(circle, rgba(56,189,248,0.92), rgba(6,9,19,0.96))" },
-    { id: "purple", name: "HOLLOW PURPLE", ico: "🟣", color: "#c084fc", mp4: "./assets/sfx/Hollow purple.mp4", bg: "radial-gradient(circle, rgba(168,85,247,0.92), rgba(0,0,0,0.98))" },
-    { id: "kame", name: "KAMEHAMEHA", ico: "🔵", color: "#60a5fa", mp4: "./assets/sfx/Kamehameha.mp4", bg: "radial-gradient(circle, rgba(59,130,246,0.92), rgba(6,9,19,0.96))" },
-    { id: "domain", name: "UNLIMITED VOID", ico: "⛩️", color: "#fb7185", mp4: "./assets/sfx/Domain.mp4", bg: "radial-gradient(circle, rgba(225,29,72,0.92), rgba(0,0,0,0.98))" },
-    { id: "demon", name: "DEMON SLAYER", ico: "🌊", color: "#38bdf8", mp4: "./assets/sfx/Demon Slayer.mp4", bg: "radial-gradient(circle, rgba(14,165,233,0.92), rgba(6,9,19,0.96))" },
-    { id: "pull", name: "UNIVERSAL PULL", ico: "☄️", color: "#f97316", mp4: "./assets/sfx/Universal pull.mp4", bg: "radial-gradient(circle, rgba(249,115,22,0.92), rgba(6,9,19,0.96))" }
+    { id: "chidori", name: "CHIDORI STRIKE", ico: "⚡", color: "#38bdf8", mp4: "./Chidori.mp4", bg: "radial-gradient(circle, rgba(56,189,248,0.92), rgba(6,9,19,0.96))" },
+    { id: "purple", name: "HOLLOW PURPLE", ico: "🟣", color: "#c084fc", mp4: "./Hollow purple.mp4", bg: "radial-gradient(circle, rgba(168,85,247,0.92), rgba(0,0,0,0.98))" },
+    { id: "kame", name: "KAMEHAMEHA", ico: "🔵", color: "#60a5fa", mp4: "./Kamehameha.mp4", bg: "radial-gradient(circle, rgba(59,130,246,0.92), rgba(6,9,19,0.96))" },
+    { id: "domain", name: "UNLIMITED VOID", ico: "⛩️", color: "#fb7185", mp4: "./Domain.mp4", bg: "radial-gradient(circle, rgba(225,29,72,0.92), rgba(0,0,0,0.98))" },
+    { id: "demon", name: "DEMON SLAYER", ico: "🌊", color: "#38bdf8", mp4: "./Demon Slayer.mp4", bg: "radial-gradient(circle, rgba(14,165,233,0.92), rgba(6,9,19,0.96))" },
+    { id: "pull", name: "UNIVERSAL PULL", ico: "☄️", color: "#f97316", mp4: "./Universal pull.mp4", bg: "radial-gradient(circle, rgba(249,115,22,0.92), rgba(6,9,19,0.96))" }
   ]
 };
 
@@ -350,7 +350,7 @@ function renderArmoryCards() {
       img.src = imgUrl;
       artDiv.appendChild(img);
     } else {
-      artDiv.innerText = item.ico || "🫯";
+      artDiv.innerText = item.ico || "🔫";
     }
 
     var footDiv = document.createElement("div");
@@ -605,49 +605,99 @@ function fireLaser() {
     sendAttack(loadout.gun.name, Math.round(loadout.gun.dmg * 0.4));
   }
 }
-// 8. Mode 2: Front-Camera Hand Jutsu Engine
+// 8. Mode 2: Front-Camera Hand Jutsu Engine (9 Hand Signs + Root Cutscenes + In-Game Room Code)
 var jutsuCooldown = 0;
 
 var JUTSUS = {
-  demon: { name: "WATER SLASH: 10TH FORM", color: "#38bdf8", mp4: "./assets/sfx/Demon Slayer.mp4", bg: "radial-gradient(circle, rgba(56,189,248,0.92), rgba(6,9,19,0.96))", dmg: 35 },
-  pull: { name: "UNIVERSAL PULL", color: "#f97316", mp4: "./assets/sfx/Universal pull.mp4", bg: "radial-gradient(circle, rgba(249,115,22,0.92), rgba(6,9,19,0.96))", dmg: 35 },
-  domain: { name: "DOMAIN EXPANSION", color: "#fb7185", mp4: "./assets/sfx/Domain.mp4", bg: "radial-gradient(circle, rgba(225,29,72,0.94), rgba(0,0,0,0.98))", dmg: 50 },
-  kame: { name: "KAMEHAMEHA WAVE", color: "#60a5fa", mp4: "./assets/sfx/Kamehameha.mp4", bg: "radial-gradient(circle, rgba(59,130,246,0.92), rgba(6,9,19,0.96))", dmg: 40 },
-  chidori: { name: "CHIDORI: 1000 BIRDS", color: "#7dd3fc", mp4: "./assets/sfx/Chidori.mp4", bg: "radial-gradient(circle, rgba(14,165,233,0.92), rgba(6,9,19,0.96))", dmg: 35 },
-  purple: { name: "HOLLOW PURPLE", color: "#c084fc", mp4: "./assets/sfx/Hollow purple.mp4", bg: "radial-gradient(circle, rgba(168,85,247,0.92), rgba(0,0,0,0.98))", dmg: 45 }
+  domain:  { name: "DOMAIN EXPANSION",       ico: "🫰", color: "#fb7185", mp4: "./Domain.mp4",         bg: "radial-gradient(circle, rgba(225,29,72,0.95), rgba(0,0,0,0.98))", dmg: 50 },
+  pull:    { name: "UNIVERSAL PULL",         ico: "👍", color: "#f97316", mp4: "./Universal pull.mp4", bg: "radial-gradient(circle, rgba(249,115,22,0.92), rgba(6,9,19,0.96))", dmg: 35 },
+  demon:   { name: "WATER SLASH 10TH FORM",  ico: "👌", color: "#38bdf8", mp4: "./Demon Slayer.mp4",   bg: "radial-gradient(circle, rgba(56,189,248,0.92), rgba(6,9,19,0.96))", dmg: 35 },
+  red:     { name: "CURSED TECHNIQUE RED",   ico: "👈", color: "#ef4444", mp4: "./Hollow purple.mp4",  bg: "radial-gradient(circle, rgba(239,68,68,0.92), rgba(6,9,19,0.96))", dmg: 40 },
+  blue:    { name: "CURSED TECHNIQUE BLUE",  ico: "👉", color: "#3b82f6", mp4: "./Chidori.mp4",        bg: "radial-gradient(circle, rgba(59,130,246,0.92), rgba(6,9,19,0.96))", dmg: 40 },
+  shinra:  { name: "ALMIGHTY PUSH",          ico: "🤚", color: "#eab308", mp4: "./Universal pull.mp4", bg: "radial-gradient(circle, rgba(234,179,8,0.92), rgba(6,9,19,0.96))", dmg: 40 },
+  kame:    { name: "KAMEHAMEHA WAVE",        ico: "🖐", color: "#60a5fa", mp4: "./Kamehameha.mp4",     bg: "radial-gradient(circle, rgba(59,130,246,0.92), rgba(6,9,19,0.96))", dmg: 45 },
+  purple:  { name: "HOLLOW PURPLE",          ico: "🤏", color: "#c084fc", mp4: "./Hollow purple.mp4",  bg: "radial-gradient(circle, rgba(168,85,247,0.95), rgba(0,0,0,0.98))", dmg: 55 },
+  chidori: { name: "CHIDORI: 1000 BIRDS",    ico: "🤟", color: "#7dd3fc", mp4: "./Chidori.mp4",        bg: "radial-gradient(circle, rgba(14,165,233,0.92), rgba(6,9,19,0.96))", dmg: 40 }
 };
 
-document.querySelectorAll(".j-slot, .j-pill").forEach(function (btn) {
-  btn.onclick = function () {
-    var key = btn.getAttribute("data-j");
-    if (JUTSUS[key]) triggerJutsu(key);
-  };
-});
+function buildJutsuDockAndRoomBar() {
+  var dock = document.getElementById("jutsu-dock");
+  if (dock) {
+    dock.innerHTML = "";
+    dock.style.maxWidth = "94vw";
+    dock.style.overflowX = "auto";
+    Object.keys(JUTSUS).forEach(function (k) {
+      var j = JUTSUS[k];
+      var b = document.createElement("button");
+      b.className = "j-pill";
+      b.innerText = j.ico + " " + j.name.split(" ").at(0);
+      b.onclick = function () { triggerJutsu(k); };
+      dock.appendChild(b);
+    });
+  }
+
+  if (!document.getElementById("ingame-pvp-bar")) {
+    var bar = document.createElement("div");
+    bar.id = "ingame-pvp-bar";
+    bar.style.cssText = "position:fixed;top:56px;left:18px;z-index:22;display:flex;gap:6px;align-items:center;background:rgba(6,9,19,0.72);backdrop-filter:blur(16px);padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);pointer-events:auto;";
+
+    var hostBtn = document.createElement("button");
+    hostBtn.innerText = "⚡ HOST CODE";
+    hostBtn.style.cssText = "padding:5px 10px;border-radius:999px;border:none;background:#10b981;color:#fff;font-weight:900;font-size:0.68rem;cursor:pointer;";
+
+    var codeTxt = document.createElement("span");
+    codeTxt.id = "hud-room-code";
+    codeTxt.innerText = "----";
+    codeTxt.style.cssText = "color:#7dd3fc;font-weight:900;font-size:0.78rem;letter-spacing:2px;padding:0 4px;";
+
+    var inp = document.createElement("input");
+    inp.id = "hud-join-input";
+    inp.maxLength = 4;
+    inp.placeholder = "CODE";
+    inp.style.cssText = "width:54px;padding:4px 6px;border-radius:999px;border:1px solid rgba(255,255,255,0.3);background:rgba(0,0,0,0.45);color:#fff;text-align:center;font-weight:900;font-size:0.7rem;text-transform:uppercase;";
+
+    var joinBtn = document.createElement("button");
+    joinBtn.innerText = "JOIN";
+    joinBtn.style.cssText = "padding:5px 10px;border-radius:999px;border:none;background:#38bdf8;color:#fff;font-weight:900;font-size:0.68rem;cursor:pointer;";
+
+    hostBtn.onclick = function () {
+      var c = createPvPRoom();
+      if (c) codeTxt.innerText = c;
+    };
+    joinBtn.onclick = function () {
+      joinPvPRoom(inp.value.trim().toUpperCase());
+    };
+
+    bar.appendChild(hostBtn);
+    bar.appendChild(codeTxt);
+    bar.appendChild(inp);
+    bar.appendChild(joinBtn);
+    document.getElementById("hud").appendChild(bar);
+  }
+}
 
 function triggerJutsu(key) {
   if (Date.now() < jutsuCooldown) return;
   var j = JUTSUS[key];
-  jutsuCooldown = Date.now() + 2800;
+  if (!j) return;
+  jutsuCooldown = Date.now() + 3000;
   var readout = document.getElementById("gesture-readout");
-  if (readout) readout.innerText = "🔥 " + j.name;
-  playCutsceneOrOverlay(j.mp4, "🔮 " + j.name, j.color, j.bg);
+  if (readout) readout.innerText = j.ico + " " + j.name;
+  playCutsceneOrOverlay(j.mp4, j.ico + " " + j.name, j.color, j.bg);
   sendAttack(j.name, j.dmg);
 }
 
 async function startDualCamJutsuEngine() {
+  buildJutsuDockAndRoomBar();
   var readout = document.getElementById("gesture-readout");
-  if (readout) readout.innerText = "STARTING FRONT CAM...";
+  if (readout) readout.innerText = "LOADING HAND TRACKER...";
 
   var frontStream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: { ideal: "user" } },
+    video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
     audio: false
   });
   frontVideo.srcObject = frontStream;
   await frontVideo.play();
-
-  backVideo.srcObject = frontStream;
-  backVideo.style.transform = "scaleX(-1)";
-  await backVideo.play();
 
   try {
     var backStream = await navigator.mediaDevices.getUserMedia({
@@ -657,32 +707,35 @@ async function startDualCamJutsuEngine() {
     backVideo.srcObject = backStream;
     backVideo.style.transform = "none";
     await backVideo.play();
-  } catch (e) {}
+  } catch (e) {
+    backVideo.srcObject = frontStream;
+    backVideo.style.transform = "scaleX(-1)";
+    await backVideo.play();
+  }
 
   var detector = null;
   try {
+    var mpHost = "cdn.jsdelivr.net";
     var mpPkg = "@mediapipe/tasks-vision@0.10.14";
-    var mpBase = "https://jsdelivr.net" + mpPkg;
-    var modelBase = "https://googleapis.com";
+    var mpBase = "https://" + mpHost + "/npm/" + mpPkg;
+    var modelHost = "https://googleapis.com";
+    var modelPath = "/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
     var visionPkg = await import(mpBase + "/vision_bundle.mjs");
     var wasm = await visionPkg.FilesetResolver.forVisionTasks(mpBase + "/wasm");
     detector = await visionPkg.HandLandmarker.createFromOptions(wasm, {
-      baseOptions: {
-        modelAssetPath: modelBase,
-        delegate: "GPU"
-      },
+      baseOptions: { modelAssetPath: "https://" + modelHost + modelPath, delegate: "GPU" },
       runningMode: "VIDEO",
       numHands: 2
     });
-    if (readout) readout.innerText = "👌 OK  👍 PULL  🫰 DOMAIN";
+    if (readout) readout.innerText = "🫰 DOMAIN • 🤏 PURPLE • 🤟 CHIDORI";
   } catch (err) {
-    if (readout) readout.innerText = "TAP JUTSU PILLS BELOW";
+    if (readout) readout.innerText = "SHOW SIGN OR TAP BELOW";
   }
 
   var pipCanvas = document.getElementById("pip-canvas");
   var pipCtx = pipCanvas.getContext("2d");
 
-  function d(a, b) {
+  function dist(a, b) {
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
@@ -696,16 +749,14 @@ async function startDualCamJutsuEngine() {
       pipCtx.clearRect(0, 0, 195, 122);
 
       for (var i = 0; i < hands.length; i++) {
-        var palm = hands.at(i).at(9);
-        var px = palm.x * 195;
-        var py = palm.y * 122;
-        var grad = pipCtx.createRadialGradient(px, py, 3, px, py, 34);
-        grad.addColorStop(0, "rgba(192, 132, 252, 0.95)");
-        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        pipCtx.fillStyle = grad;
-        pipCtx.beginPath();
-        pipCtx.arc(px, py, 34, 0, Math.PI * 2);
-        pipCtx.fill();
+        var lm = hands.at(i);
+        pipCtx.fillStyle = "#c084fc";
+        for (var j = 0; j < lm.length; j++) {
+          var pt = lm.at(j);
+          pipCtx.beginPath();
+          pipCtx.arc(pt.x * 195, pt.y * 122, j === 8 || j === 4 ? 4 : 2.2, 0, Math.PI * 2);
+          pipCtx.fill();
+        }
       }
 
       if (hands.length > 0 && Date.now() >= jutsuCooldown) {
@@ -717,27 +768,35 @@ async function startDualCamJutsuEngine() {
         var ring = h0.at(16);
         var pinky = h0.at(20);
 
-        var okPinch = d(thumb, index) < 0.06;
-        var snapPinch = d(thumb, middle) < 0.06;
-        var indexUp = d(index, wrist) > 0.25;
-        var middleUp = d(middle, wrist) > 0.25;
-        var ringUp = d(ring, wrist) > 0.23;
-        var pinkyUp = d(pinky, wrist) > 0.21;
-        var thumbUp = thumb.y < wrist.y - 0.13 && !indexUp && !middleUp;
+        var indexUp = dist(index, wrist) > 0.25;
+        var middleUp = dist(middle, wrist) > 0.25;
+        var ringUp = dist(ring, wrist) > 0.23;
+        var pinkyUp = dist(pinky, wrist) > 0.21;
 
-        if (okPinch && middleUp) triggerJutsu("demon");
+        var snapPinch = dist(thumb, middle) < 0.065;
+        var okPinch = dist(thumb, index) < 0.065;
+        var thumbUp = thumb.y < wrist.y - 0.14 && !indexUp && !middleUp && !ringUp;
+        var pointLeft = indexUp && !middleUp && !ringUp && index.x > wrist.x + 0.14;
+        var pointRight = indexUp && !middleUp && !ringUp && index.x < wrist.x - 0.14;
+        var rockSign = indexUp && pinkyUp && !middleUp && !ringUp;
+        var allFive = indexUp && middleUp && ringUp && pinkyUp;
+
+        if (snapPinch && indexUp) triggerJutsu("domain");
+        else if (rockSign) triggerJutsu("chidori");
+        else if (okPinch && middleUp && ringUp) triggerJutsu("demon");
+        else if (okPinch && !middleUp) triggerJutsu("purple");
         else if (thumbUp) triggerJutsu("pull");
-        else if (snapPinch && indexUp) triggerJutsu("domain");
-        else if (indexUp && middleUp && ringUp && pinkyUp) triggerJutsu("kame");
-        else if (indexUp && middleUp && !ringUp) triggerJutsu("chidori");
-        else if (indexUp && !middleUp && !ringUp) triggerJutsu("purple");
+        else if (pointLeft) triggerJutsu("red");
+        else if (pointRight) triggerJutsu("blue");
+        else if (allFive && dist(index, pinky) > 0.22) triggerJutsu("kame");
+        else if (allFive) triggerJutsu("shinra");
       }
     }
     requestAnimationFrame(handLoop);
   }
   handLoop();
 }
-// 9. 4-Letter Room PvP Multiplayer
+// 9. Real-Network 4-Letter Room PvP Multiplayer
 function randomCode() {
   var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var out = "";
@@ -745,43 +804,57 @@ function randomCode() {
   return out;
 }
 
-document.getElementById("create-room-btn").onclick = function () {
+function createPvPRoom() {
   if (typeof Peer === "undefined") {
-    document.getElementById("pvp-msg").innerText = "Network unavailable — try refreshing";
-    return;
+    showToast("Network unavailable — refresh page", "#f43f5e", 2000);
+    return null;
   }
   var code = randomCode();
-  document.getElementById("pvp-msg").innerText = "Creating room...";
+  var msgEl = document.getElementById("pvp-msg");
+  if (msgEl) msgEl.innerText = "Creating room...";
   peer = new Peer("lwj-" + code);
   peer.on("open", function () {
-    document.getElementById("room-code-display").innerText = code;
-    document.getElementById("pvp-msg").innerText = "Share " + code + " with your rival, then go to HOME and tap LAUNCH AR!";
+    var disp = document.getElementById("room-code-display");
+    var hudDisp = document.getElementById("hud-room-code");
+    if (disp) disp.innerText = code;
+    if (hudDisp) hudDisp.innerText = code;
+    if (msgEl) msgEl.innerText = "Share " + code + " with your friend!";
+    showToast("ROOM CODE: " + code + " — Share with friend!", "#34d399", 3500);
   });
   peer.on("connection", function (c) {
     conn = c;
     bindConnection();
-    document.getElementById("pvp-msg").innerText = "✅ Rival Joined! Switch to HOME and tap LAUNCH AR!";
+    if (msgEl) msgEl.innerText = "✅ Rival Joined! Tap LAUNCH AR!";
+    showToast("🔥 RIVAL JOINED BATTLE!", "#34d399", 2500);
   });
-};
+  return code;
+}
 
-document.getElementById("join-room-btn").onclick = function () {
-  if (typeof Peer === "undefined") return;
-  var code = document.getElementById("join-code-input").value.trim().toUpperCase();
-  if (code.length !== 4) {
-    document.getElementById("pvp-msg").innerText = "Enter a 4-letter code first";
+function joinPvPRoom(code) {
+  if (typeof Peer === "undefined" || !code || code.length !== 4) {
+    showToast("Enter 4-letter code first", "#f43f5e", 1800);
     return;
   }
-  document.getElementById("pvp-msg").innerText = "Joining " + code + "...";
+  var msgEl = document.getElementById("pvp-msg");
+  if (msgEl) msgEl.innerText = "Joining " + code + "...";
   peer = new Peer();
   peer.on("open", function () {
     conn = peer.connect("lwj-" + code);
     bindConnection();
   });
+}
+
+document.getElementById("create-room-btn").onclick = createPvPRoom;
+document.getElementById("join-room-btn").onclick = function () {
+  var val = document.getElementById("join-code-input").value.trim().toUpperCase();
+  joinPvPRoom(val);
 };
 
 function bindConnection() {
   conn.on("open", function () {
-    document.getElementById("pvp-msg").innerText = "🔥 CONNECTED! Switch to HOME and tap LAUNCH AR!";
+    var msgEl = document.getElementById("pvp-msg");
+    if (msgEl) msgEl.innerText = "🔥 CONNECTED! Tap LAUNCH AR!";
+    showToast("🔥 CONNECTED TO RIVAL!", "#38bdf8", 2500);
     syncHP();
   });
   conn.on("data", function (data) {
@@ -874,7 +947,7 @@ function updateHPUI() {
   document.getElementById("foe-bar").style.width = enemyHP + "%";
 }
 
-// 10. Viral Clip Recorder
+// 10. Viral Clip Recorder (Includes Cutscenes!)
 var recCanvas = document.createElement("canvas");
 var recCtx = recCanvas.getContext("2d");
 var recorder = null;
@@ -895,6 +968,9 @@ function drawCompositeFrame() {
   var webglCanvas = document.getElementById("webgl-canvas");
   if (webglCanvas) {
     recCtx.drawImage(webglCanvas, 0, 0, recCanvas.width, recCanvas.height);
+  }
+  if (cutsceneVideo && cutsceneVideo.style.display === "block" && cutsceneVideo.readyState >= 2) {
+    recCtx.drawImage(cutsceneVideo, 0, 0, recCanvas.width, recCanvas.height);
   }
   if (currentMode === "jutsu" && frontVideo.readyState >= 2) {
     recCtx.save();
