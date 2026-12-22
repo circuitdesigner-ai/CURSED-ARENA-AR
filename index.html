@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CURSED ARENA // TACTICAL AR</title>
+  <title>CURSED ARENA // LIQUID GLASS AR</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -11,90 +11,107 @@
   <div id="rotate-lock">
     <div class="rot-icon">📱↻</div>
     <h2>ROTATE TO LANDSCAPE</h2>
-    <p>Turn your phone sideways for Tactical AR Combat</p>
+    <p>Turn your device sideways for Ultra 3D AR Combat</p>
   </div>
 
-  <video id="camera-feed" autoplay playsinline muted></video>
+  <!-- Main Back AR Camera + 3D WebGL Layer -->
+  <video id="camera-back" autoplay playsinline muted></video>
+  <canvas id="webgl-canvas"></canvas>
   <canvas id="fx-canvas"></canvas>
   <video id="cutscene-video" playsinline></video>
   <div id="vignette"></div>
   <div id="finisher-overlay"></div>
 
+  <!-- Liquid Glass Tactical Lobby -->
   <div id="lobby-screen">
-    <header class="top-nav">
-      <div class="nav-brand">⚡ CURSED ARENA</div>
-      <nav class="nav-tabs">
+    <header class="glass-nav">
+      <div class="nav-brand">✦ CURSED ARENA ULTRA</div>
+      <nav class="nav-pills">
         <button class="nav-btn active" data-view="home" type="button">HOME</button>
-        <button class="nav-btn" data-view="armory" type="button">ARMORY</button>
+        <button class="nav-btn" data-view="armory" type="button">3D ARMORY</button>
         <button class="nav-btn" data-view="pvp" type="button">2P ROOM</button>
       </nav>
-      <div class="nav-status" id="status-line">ONLINE • NO LOGIN</div>
+      <div class="nav-chip" id="status-line">ULTRA 3D • ONLINE</div>
     </header>
 
+    <!-- HOME VIEW -->
     <section class="lobby-view active" id="view-home">
       <div class="home-left">
-        <div class="weapon-kicker" id="home-rarity">LEGENDARY LOADOUT</div>
-        <h1 class="weapon-hero-title" id="home-gun-name">VIPER</h1>
-        <div class="weapon-hero-sub" id="home-skin-charm">Crimson Oni Skin • Dragon Charm • Orbital Finisher</div>
-        <div class="hero-gun-stage" id="hero-svg-box"></div>
+        <div class="rarity-pill" id="home-rarity">MYTHIC 3D ARSENAL</div>
+        <h1 class="hero-title" id="home-gun-name">MYSTIC BLOOM</h1>
+        <p class="hero-sub" id="home-skin-charm">Lotus Petal Shader • Golden Dragon Charm • Orbital Finisher</p>
+        <!-- Live 3D Rotating Gun Viewport renders right here -->
+        <div id="lobby-3d-stage"></div>
       </div>
 
-      <div class="home-right">
-        <div class="mode-selector">
-          <button class="mode-pill active" id="pick-laser" type="button">⚡ MODE 1: LASER AR</button>
-          <button class="mode-pill" id="pick-jutsu" type="button">🔮 MODE 2: JUTSU AR</button>
+      <div class="home-right glass-panel">
+        <div class="mode-group">
+          <button class="mode-opt active" id="pick-laser" type="button">
+            <span>🔫</span>
+            <div><strong>MODE 1: 3D GUN AR</strong><small>Shoot rivals with 3D guns &amp; real SFX</small></div>
+          </button>
+          <button class="mode-opt" id="pick-jutsu" type="button">
+            <span>🔮</span>
+            <div><strong>MODE 2: DUAL-CAM JUTSU</strong><small>Back AR + Top-Right Hand Tracker</small></div>
+          </button>
         </div>
-        <div class="pass-card">
-          <div class="pass-badge">SEASON 1</div>
-          <div class="pass-title">CURSED ARSENAL</div>
-          <div class="pass-desc">Custom 3D Charms • Kill Cutscenes</div>
-        </div>
-        <button class="btn-play-main" id="btn-play" type="button">PLAY</button>
+
+        <button class="btn-play-glass" id="btn-play" type="button">LAUNCH AR ▶</button>
       </div>
     </section>
 
+    <!-- 3D ARMORY VIEW -->
     <section class="lobby-view" id="view-armory">
-      <div class="armory-bar">
-        <div class="sub-tabs">
-          <button class="sub-tab active" data-cat="guns" type="button">GUNS</button>
-          <button class="sub-tab" data-cat="skins" type="button">SKINS</button>
-          <button class="sub-tab" data-cat="charms" type="button">CHARMS</button>
+      <div class="armory-header">
+        <div class="cat-pills">
+          <button class="sub-tab active" data-cat="guns" type="button">3D GUNS</button>
+          <button class="sub-tab" data-cat="skins" type="button">ULTRA SKINS</button>
+          <button class="sub-tab" data-cat="charms" type="button">3D CHARMS</button>
           <button class="sub-tab" data-cat="finishers" type="button">FINISHERS</button>
         </div>
-        <div class="equipped-tag" id="armory-equipped-txt">EQUIPPED: VIPER • CRIMSON ONI</div>
+        <div class="eq-label" id="armory-equipped-txt">EQUIPPED: MYSTIC BLOOM</div>
       </div>
-      <div class="cards-row" id="armory-cards"></div>
+      <div class="cards-grid" id="armory-cards"></div>
     </section>
 
+    <!-- 2P PVP ROOM VIEW -->
     <section class="lobby-view" id="view-pvp">
-      <div class="pvp-box">
-        <h3>⚔️ 2-PLAYER ROOM CODE (ZERO LOGIN)</h3>
-        <div class="pvp-controls">
-          <button class="btn-pvp-create" id="create-room-btn" type="button">CREATE 4-LETTER CODE</button>
-          <div class="room-code-pill" id="room-code-display">----</div>
-          <input class="pvp-input" id="join-code-input" maxlength="4" placeholder="CODE" />
-          <button class="btn-pvp-join" id="join-room-btn" type="button">JOIN</button>
+      <div class="pvp-glass-card">
+        <h3>⚔️ 2-PLAYER REAL-TIME AR BATTLE</h3>
+        <div class="pvp-row">
+          <button class="btn-glass-green" id="create-room-btn" type="button">CREATE 4-LETTER CODE</button>
+          <div class="code-box" id="room-code-display">----</div>
+          <input class="glass-input" id="join-code-input" maxlength="4" placeholder="CODE" />
+          <button class="btn-glass-blue" id="join-room-btn" type="button">JOIN</button>
         </div>
-        <p id="pvp-msg">Create a code or enter a friend's 4-letter code, then return to HOME and tap PLAY.</p>
+        <p id="pvp-msg">Share the 4-letter code with your friend, then go to HOME and tap LAUNCH AR.</p>
       </div>
     </section>
   </div>
 
+  <!-- IN-GAME HUD -->
   <div id="hud">
     <div class="hud-top">
-      <div class="hp-box">
+      <div class="hp-pill">
         <span>YOU</span>
-        <div class="hp-track"><div class="hp-fill you" id="hp-bar"></div></div>
+        <div class="hp-bar-bg"><div class="hp-fill you" id="hp-bar"></div></div>
         <strong id="hp-text">100</strong>
       </div>
-      <div class="hud-center-pill" id="kills-pill">0 KILLS</div>
-      <div class="hp-box">
+      <div class="kills-pill" id="kills-pill">0 KILLS</div>
+      <div class="hp-pill">
         <span>FOE</span>
-        <div class="hp-track"><div class="hp-fill foe" id="foe-bar"></div></div>
+        <div class="hp-bar-bg"><div class="hp-fill foe" id="foe-bar"></div></div>
         <strong id="foe-text">100</strong>
       </div>
-      <button class="hud-btn-sm" id="rec-btn" type="button">⏺ <span id="rec-label">REC</span></button>
-      <button class="hud-btn-exit" id="exit-btn" type="button">EXIT</button>
+      <button class="glass-mini-btn" id="rec-btn" type="button">⏺ <span id="rec-label">REC</span></button>
+      <button class="glass-exit-btn" id="exit-btn" type="button">EXIT</button>
+    </div>
+
+    <!-- Top-Right Front Camera Mini-Player (Active in Jutsu Mode!) -->
+    <div id="pip-wrapper">
+      <video id="camera-front" autoplay playsinline muted></video>
+      <canvas id="pip-canvas"></canvas>
+      <div class="pip-badge" id="gesture-readout">👋 SHOW HAND SIGN</div>
     </div>
 
     <div id="crosshair">
@@ -104,22 +121,24 @@
 
     <div id="toast-banner"></div>
 
+    <!-- Mode 1: Curved Liquid Glass AIM / FIRE / RELOAD Controls -->
     <div id="fps-controls">
-      <button class="btn-circle btn-aim" id="btn-aim" type="button">AIM</button>
-      <div class="right-cluster">
-        <div class="ammo-badge" id="ammo-display">30 / ∞</div>
-        <button class="btn-reload" id="btn-reload" type="button">↻</button>
-        <button class="btn-circle btn-fire" id="btn-fire" type="button">FIRE</button>
+      <button class="glass-orb btn-aim" id="btn-aim" type="button">AIM</button>
+      <div class="fire-cluster">
+        <div class="ammo-pill" id="ammo-display">30 / ∞</div>
+        <button class="glass-reload" id="btn-reload" type="button">↻</button>
+        <button class="glass-orb btn-fire" id="btn-fire" type="button">FIRE</button>
       </div>
     </div>
 
+    <!-- Mode 2: Curved Liquid Glass Jutsu Gesture Dock -->
     <div id="jutsu-dock">
-      <button class="j-slot" data-j="purple" type="button">🟣 PURPLE</button>
-      <button class="j-slot" data-j="red" type="button">🔴 RED</button>
-      <button class="j-slot" data-j="chidori" type="button">⚡ CHIDORI</button>
-      <button class="j-slot" data-j="rasengan" type="button">🌀 RASENGAN</button>
-      <button class="j-slot" data-j="clone" type="button">👥 CLONE</button>
-      <button class="j-slot" data-j="domain" type="button">⛩️ DOMAIN</button>
+      <button class="j-pill" data-j="demon" type="button">👌 WATER SLASH</button>
+      <button class="j-pill" data-j="pull" type="button">👍 UNIV. PULL</button>
+      <button class="j-pill" data-j="domain" type="button">🫰 DOMAIN EXP.</button>
+      <button class="j-pill" data-j="kame" type="button">🖐️ KAMEHAMEHA</button>
+      <button class="j-pill" data-j="chidori" type="button">✌️ CHIDORI</button>
+      <button class="j-pill" data-j="purple" type="button">☝️ PURPLE</button>
     </div>
   </div>
 
