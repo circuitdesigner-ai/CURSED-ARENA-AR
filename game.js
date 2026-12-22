@@ -1,32 +1,177 @@
-import * as THREE from "https://unpkg.com";
-import { FilesetResolver, HandLandmarker } from "https://jsdelivr.net";
-import { loadout, playSFX, showToast, spawnFloatingText, triggerFinisher } from "./armory.js";
+// 1. Scroll-Reveal Animations
+document.addEventListener("DOMContentLoaded", function () {
+  var cards = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.1 });
+    cards.forEach(function (c) { obs.observe(c); });
+  } else {
+    cards.forEach(function (c) { c.classList.add("visible"); });
+  }
+});
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+// 2. Tactical Armory Data
+var ARMORY = {
+  guns: [
+    { id: "vandal", name: "Vandal-X Pulse", ico: "🔫", dmg: 35, rate: "RAPID", bolts: 2, desc: "Twin-barrel plasma rifle" },
+    { id: "phantom", name: "Phantom-V SMG", ico: "⚡", dmg: 25, rate: "ULTRA", bolts: 3, desc: "Triple-burst hyper SMG" },
+    { id: "operator", name: "Operator Railgun", ico: "🎯", dmg: 70, rate: "HEAVY", bolts: 1, desc: "One-shot sniper beam" },
+    { id: "spectre", name: "Cursed Blaster", ico: "🔮", dmg: 45, rate: "ARCANE", bolts: 2, desc: "High-impact spirit pistol" }
+  ],
+  skins: [
+    { id: "gold", name: "Royal Sovereign", ico: "👑", hex: "#fde047", num: 0xfde047, desc: "24K champion gold plating" },
+    { id: "cyan", name: "Cyber Cyan", ico: "💎", hex: "#38bdf8", num: 0x38bdf8, desc: "Neon electric blue finish" },
+    { id: "void", name: "Void Amethyst", ico: "🟣", hex: "#c084fc", num: 0xc084fc, desc: "Hollow cursed purple aura" },
+    { id: "oni", name: "Crimson Oni", ico: "👹", hex: "#f43f5e", num: 0xf43f5e, desc: "Demon blood red chassis" }
+  ],
+  charms: [
+    { id: "orb", name: "Mini Hollow Orb", ico: "🔮", hex: 0xa855f7, desc: "Spinning purple energy buddy" },
+    { id: "finger", name: "Cursed Finger", ico: "🦴", hex: 0xf43f5e, desc: "Sealed special-grade relic" },
+    { id: "katana", name: "Cyber Katana", ico: "🗡️", hex: 0x38bdf8, desc: "Mini glowing plasma blade" },
+    { id: "drone", name: "Pocket Drone", ico: "🛸", hex: 0xfacc15, desc: "Golden scout companion" }
+  ],
+  finishers: [
+    { id: "lightning", name: "Orbital Lightning", short: "LIGHTNING", ico: "⚡", color: "#38bdf8", bg: "radial-gradient(circle, rgba(56,189,248,0.92), rgba(5,8,17,0.96))", desc: "Sky thunderbolt obliteration" },
+    { id: "collapse", name: "Hollow Collapse", short: "SINGULARITY", ico: "🟣", color: "#c084fc", bg: "radial-gradient(circle, rgba(168,85,247,0.92), rgba(0,0,0,0.98))", desc: "Black-hole purple implosion" },
+    { id: "sakura", name: "Crimson Slash", short: "ONI SLASH", ico: "⚔️", color: "#f43f5e", bg: "radial-gradient(circle, rgba(244,63,94,0.92), rgba(5,8,17,0.96))", desc: "Anime katana screen slice" },
+    { id: "nova", name: "Solar Supernova", short: "SUPERNOVA", ico: "☀️", color: "#fde047", bg: "radial-gradient(circle, rgba(250,204,21,0.92), rgba(15,10,0,0.96))", desc: "Blinding golden star burst" }
+  ]
+};
+
+var loadout = {
+  gun: ARMORY.guns[0],
+  skin: ARMORY.skins[0],
+  charm: ARMORY.charms[0],
+  finisher: ARMORY.finishers[0]
+};
+
+var activeTab = "guns";
+var currentMode = null;
+var myHP = 100;
+var enemyHP = 100;
+var peer = null;
+var conn = null;
+var activeRoomCode = "";
+var lastMyAttackTime = 0;
+var lastMyAttackName = "";
+var audioCtx = null;
+
+var video = document.getElementById("camera-feed");
+var fxCanvas = document.getElementById("fx-canvas");
+var fxCtx = fxCanvas.getContext("2d");
+var statusLine = document.getElementById("status-line");
+
+function playSFX(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var now = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type === "laser" ? (loadout.gun.id === "operator" ? "square" : "sawtooth") : "triangle";
+    osc.frequency.setValueAtTime(type === "laser" ? (loadout.gun.id === "operator" ? 420 : 960) : 95, now);
+    osc.frequency.exponentialRampToValueAtTime(type === "laser" ? 90 : 680, now + (type === "laser" ? 0.16 : 0.6));
+    gain.gain.setValueAtTime(type === "laser" ? 0.2 : 0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (type === "laser" ? 0.16 : 0.65));
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(now + (type === "laser" ? 0.16 : 0.65));
+  } catch (e) {}
 }
 
-let currentMode = null;
-let myHP = 100;
-let enemyHP = 100;
-let peer = null;
-let conn = null;
-let activeRoomCode = "";
-let lastMyAttackTime = 0;
-let lastMyAttackName = "";
+function showToast(text, color, ms) {
+  var toast = document.getElementById("toast-banner");
+  toast.style.display = "block";
+  toast.style.border = "1px solid " + color;
+  toast.style.color = color;
+  toast.innerText = text;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { toast.style.display = "none"; }, ms || 2000);
+}
 
-const video = document.getElementById("camera-feed");
-const fxCanvas = document.getElementById("fx-canvas");
-const fxCtx = fxCanvas.getContext("2d");
-const statusLine = document.getElementById("status-line");
+function spawnFloatingText(text, color) {
+  var el = document.createElement("div");
+  el.className = "dmg-float";
+  el.style.color = color || "#fde047";
+  el.innerText = text;
+  document.body.appendChild(el);
+  setTimeout(function () { el.remove(); }, 750);
+}
 
+function triggerFinisher(finObj) {
+  var f = finObj || loadout.finisher;
+  var overlay = document.getElementById("finisher-overlay");
+  playSFX("jutsu");
+  if (navigator.vibrate) navigator.vibrate(300);
+  overlay.style.display = "flex";
+  overlay.style.background = f.bg;
+  overlay.innerHTML = '<div class="finisher-banner" style="color:' + f.color + ';">' + f.ico + " " + f.name + "</div>";
+  setTimeout(function () { overlay.style.display = "none"; }, 1450);
+}
+
+function updateLoadoutUI() {
+  document.getElementById("equipped-summary").innerText = loadout.gun.name.split(" ")[0] + " • " + loadout.skin.name.split(" ")[1];
+  document.getElementById("stage-art").innerText = loadout.gun.ico;
+  document.getElementById("stage-name").innerText = loadout.gun.name;
+  document.getElementById("stage-name").style.color = loadout.skin.hex;
+  document.getElementById("stage-sub").innerText = loadout.skin.name + " • " + loadout.charm.name + " • " + loadout.finisher.name;
+  document.getElementById("aw-ico").innerText = loadout.gun.ico;
+  document.getElementById("aw-title").innerText = loadout.gun.name + " (" + loadout.skin.name + ")";
+  document.getElementById("aw-sub").innerText = loadout.charm.ico + " " + loadout.charm.name;
+  var ret = document.getElementById("reticle-wrap");
+  ret.style.borderColor = loadout.skin.hex;
+  ret.style.boxShadow = "0 0 18px " + loadout.skin.hex;
+}
+
+function renderArmoryGrid() {
+  var grid = document.getElementById("armory-grid");
+  grid.innerHTML = "";
+  var list = ARMORY[activeTab];
+  var key = activeTab.slice(0, -1);
+  var selectedId = loadout[key].id;
+
+  list.forEach(function (item) {
+    var card = document.createElement("div");
+    card.className = "item-card" + (item.id === selectedId ? " equipped" : "");
+    card.innerHTML =
+      '<div class="item-top"><span class="item-ico">' + item.ico + '</span><span class="item-badge">' + (item.id === selectedId ? "EQUIPPED" : "SELECT") + '</span></div>' +
+      '<div class="item-title">' + item.name + '</div>' +
+      '<div class="item-desc">' + item.desc + '</div>';
+    card.onclick = function () {
+      loadout[key] = item;
+      updateLoadoutUI();
+      renderArmoryGrid();
+      playSFX("laser");
+    };
+    grid.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".a-tab").forEach(function (tab) {
+  tab.onclick = function () {
+    document.querySelectorAll(".a-tab").forEach(function (t) { t.classList.remove("active"); });
+    tab.classList.add("active");
+    activeTab = tab.getAttribute("data-tab");
+    renderArmoryGrid();
+  };
+});
+
+updateLoadoutUI();
+renderArmoryGrid();
+// 3. Camera & Mode Launcher
 async function launchMode(mode) {
   currentMode = mode;
   statusLine.innerText = "⏳ Starting AR Camera...";
-  const facing = mode === "jutsu" ? "user" : "environment";
+  var facing = mode === "jutsu" ? "user" : "environment";
 
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Camera API unavailable");
+    }
+    var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
     video.srcObject = stream;
     video.style.transform = facing === "user" ? "scaleX(-1)" : "none";
 
@@ -40,29 +185,30 @@ async function launchMode(mode) {
     if (mode === "laser") startLaserEngine();
     if (mode === "jutsu") startJutsuEngine();
   } catch (err) {
-    statusLine.innerText = "❌ Camera permission needed";
-    alert("Please allow Camera access in your browser settings to enter AR.");
+    statusLine.innerText = "❌ Camera Error: " + err.message;
+    alert("Please allow Camera access in Chrome or Safari to enter AR.");
   }
 }
 
-document.getElementById("btn-mode-laser").onclick = () => launchMode("laser");
-document.getElementById("btn-mode-jutsu").onclick = () => launchMode("jutsu");
-document.getElementById("exit-btn").onclick = () => location.reload();
+document.getElementById("btn-mode-laser").onclick = function () { launchMode("laser"); };
+document.getElementById("btn-mode-jutsu").onclick = function () { launchMode("jutsu"); };
+document.getElementById("exit-btn").onclick = function () { location.reload(); };
 
-let scene, camera, renderer, drones = new Array(), lasers = new Array(), kills = 0;
-let weaponGroup = null, charmMesh = null, recoilZ = 0;
+// 4. 3D Weapon, Charm, Drones & Lasers (Mode 1)
+var scene, camera, renderer, drones = [], lasers = [], kills = 0;
+var weaponGroup = null, charmMesh = null, recoilZ = 0;
 
-window.rebuild3DWeapon = function () {
-  if (!scene) return;
+function rebuild3DWeapon() {
+  if (!scene || typeof THREE === "undefined") return;
   if (weaponGroup) scene.remove(weaponGroup);
   weaponGroup = new THREE.Group();
 
-  const barrelLen = loadout.gun.id === "operator" ? 1.5 : (loadout.gun.id === "spectre" ? 0.75 : 1.1);
-  const bodyMesh = new THREE.Mesh(
+  var barrelLen = loadout.gun.id === "operator" ? 1.5 : (loadout.gun.id === "spectre" ? 0.75 : 1.1);
+  var bodyMesh = new THREE.Mesh(
     new THREE.BoxGeometry(0.16, 0.2, barrelLen),
     new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.85, roughness: 0.2 })
   );
-  const trimMesh = new THREE.Mesh(
+  var trimMesh = new THREE.Mesh(
     new THREE.BoxGeometry(0.175, 0.05, barrelLen * 0.92),
     new THREE.MeshBasicMaterial({ color: loadout.skin.num })
   );
@@ -78,9 +224,13 @@ window.rebuild3DWeapon = function () {
   weaponGroup.position.set(0.38, -0.34, -0.75);
   weaponGroup.rotation.set(0.05, 0.12, 0);
   scene.add(weaponGroup);
-};
+}
 
 function startLaserEngine() {
+  if (typeof THREE === "undefined") {
+    showToast("3D Engine loading, tap screen to fire!", "#fde047", 2500);
+    return;
+  }
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 100);
   renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -90,21 +240,21 @@ function startLaserEngine() {
   document.body.appendChild(renderer.domElement);
 
   scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-  const light = new THREE.DirectionalLight(0xffffff, 2.8);
+  var light = new THREE.DirectionalLight(0xffffff, 2.8);
   light.position.set(2, 5, 3);
   scene.add(light);
 
-  window.rebuild3DWeapon();
-  for (let i = 0; i < 4; i++) spawnDrone();
+  rebuild3DWeapon();
+  for (var i = 0; i < 4; i++) spawnDrone();
 
-  window.addEventListener("pointerdown", (e) => {
-    if (currentMode !== "laser" || e.target.closest("button") || e.target.closest("#active-weapon-pill")) return;
+  window.addEventListener("pointerdown", function (e) {
+    if (currentMode !== "laser" || e.target.closest("button")) return;
     fireLaser();
   });
 
   function animate() {
     requestAnimationFrame(animate);
-    const t = performance.now() * 0.003;
+    var t = performance.now() * 0.003;
     if (weaponGroup) {
       recoilZ *= 0.82;
       weaponGroup.position.z = -0.75 + recoilZ;
@@ -114,15 +264,15 @@ function startLaserEngine() {
         charmMesh.rotation.y += 0.04;
       }
     }
-    drones.forEach((d) => {
+    drones.forEach(function (d) {
       d.rotation.y += 0.03;
-      d.children.at(1).rotation.x += 0.05;
+      d.children[1].rotation.x += 0.05;
       d.position.x += d.userData.speedX;
       d.position.y += Math.sin(t * 0.7 + d.userData.bob) * 0.012;
       if (Math.abs(d.position.x) > 4.2) d.userData.speedX *= -1;
     });
-    for (let i = lasers.length - 1; i >= 0; i--) {
-      const b = lasers.at(i);
+    for (var i = lasers.length - 1; i >= 0; i--) {
+      var b = lasers[i];
       b.position.z -= 1.35;
       b.position.x *= 0.85;
       b.position.y *= 0.85;
@@ -134,14 +284,14 @@ function startLaserEngine() {
 }
 
 function spawnDrone() {
-  const group = new THREE.Group();
-  const core = new THREE.Mesh(
+  var group = new THREE.Group();
+  var core = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.45, 1),
     new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.9, metalness: 0.7, roughness: 0.2 })
   );
-  const ring = new THREE.Mesh(
+  var ring = new THREE.Mesh(
     new THREE.TorusGeometry(0.75, 0.06, 12, 32),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    new THREE.MeshBasicMaterial({ color: 0xfde047 })
   );
   group.add(core, ring);
   group.position.set((Math.random() - 0.5) * 7, (Math.random() - 0.3) * 3.5, -5 - Math.random() * 6);
@@ -153,278 +303,60 @@ function spawnDrone() {
 function fireLaser() {
   playSFX("laser");
   recoilZ = 0.14;
-  const ret = document.getElementById("reticle-wrap");
+  var ret = document.getElementById("reticle-wrap");
   ret.style.transform = "translate(-50%, -50%) scale(1.32)";
-  setTimeout(() => { ret.style.transform = "translate(-50%, -50%) scale(1)"; }, 95);
+  setTimeout(function () { ret.style.transform = "translate(-50%, -50%) scale(1)"; }, 95);
 
-  const offsets = loadout.gun.bolts === 1 ? new Array(0) : (loadout.gun.bolts === 3 ? new Array(-0.35, 0, 0.35) : new Array(-0.3, 0.3));
-  const radius = loadout.gun.id === "operator" ? 0.08 : 0.04;
+  var offsets = loadout.gun.bolts === 1 ? [0] : (loadout.gun.bolts === 3 ? [-0.35, 0, 0.35] : [-0.3, 0.3]);
+  var radius = loadout.gun.id === "operator" ? 0.08 : 0.04;
 
-  for (const ox of offsets) {
-    const bolt = new THREE.Mesh(
+  for (var i = 0; i < offsets.length; i++) {
+    var bolt = new THREE.Mesh(
       new THREE.CylinderGeometry(radius, radius, 1.5, 8),
       new THREE.MeshBasicMaterial({ color: loadout.skin.num })
     );
     bolt.rotation.x = Math.PI / 2;
-    bolt.position.set(ox, -0.35, -0.6);
+    bolt.position.set(offsets[i], -0.35, -0.6);
     scene.add(bolt);
     lasers.push(bolt);
   }
 
-  const raycaster = new THREE.Raycaster();
+  var raycaster = new THREE.Raycaster();
   raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-  const hits = raycaster.intersectObjects(drones, true);
+  var hits = raycaster.intersectObjects(drones, true);
 
   if (hits.length > 0) {
-    let hitDrone = hits.at(0).object;
-    while (hitDrone.parent && !drones.includes(hitDrone)) hitDrone = hitDrone.parent;
+    var hitDrone = hits[0].object;
+    while (hitDrone.parent && drones.indexOf(hitDrone) === -1) hitDrone = hitDrone.parent;
     hitDrone.userData.hp -= loadout.gun.dmg;
     hitDrone.scale.set(1.28, 1.28, 1.28);
-    setTimeout(() => hitDrone.scale.set(1, 1, 1), 80);
+    setTimeout(function () { hitDrone.scale.set(1, 1, 1); }, 80);
 
     if (hitDrone.userData.hp <= 0) {
       scene.remove(hitDrone);
-      drones = drones.filter((d) => d !== hitDrone);
+      drones = drones.filter(function (d) { return d !== hitDrone; });
       kills++;
-      document.getElementById("kills-pill").innerText = `${kills} KILLS`;
+      document.getElementById("kills-pill").innerText = kills + " KILLS";
       triggerFinisher();
-      sendAttack(`${loadout.gun.name} FINISHER`, loadout.gun.dmg);
+      sendAttack(loadout.gun.name + " FINISHER", loadout.gun.dmg);
       spawnDrone();
     } else {
-      spawnFloatingText(`-${loadout.gun.dmg}`, loadout.skin.hex);
+      spawnFloatingText("-" + loadout.gun.dmg, loadout.skin.hex);
     }
   } else {
     sendAttack(loadout.gun.name, Math.round(loadout.gun.dmg * 0.4));
   }
 }
-// Mode 2: AI Hand Jutsus
-let landmarker = null;
-let jutsuCooldown = 0;
-
-const JUTSUS = {
-  purple: { name: "HOLLOW PURPLE", color: "#c084fc", bg: "radial-gradient(circle, rgba(168,85,247,0.88), rgba(5,8,17,0.96))", dmg: 35 },
-  red: { name: "REVERSAL: RED", color: "#f43f5e", bg: "radial-gradient(circle, rgba(244,63,94,0.88), rgba(5,8,17,0.96))", dmg: 30 },
-  chidori: { name: "CHIDORI: 1000 BIRDS", color: "#38bdf8", bg: "radial-gradient(circle, rgba(56,189,248,0.9), rgba(5,8,17,0.96))", dmg: 30 },
-  rasengan: { name: "RASENGAN", color: "#0ea5e9", bg: "radial-gradient(circle, rgba(14,165,233,0.85), rgba(5,8,17,0.94))", dmg: 25 },
-  clone: { name: "SHADOW CLONE JUTSU", color: "#38bdf8", bg: "radial-gradient(circle, rgba(56,189,248,0.82), rgba(5,8,17,0.94))", dmg: 25 },
-  domain: { name: "DOMAIN EXPANSION", color: "#fb7185", bg: "radial-gradient(circle, rgba(225,29,72,0.92), rgba(0,0,0,0.98))", dmg: 45 }
-};
-
-document.querySelectorAll(".j-slot").forEach((btn) => {
-  btn.onclick = () => {
-    const key = btn.getAttribute("data-j");
-    if (JUTSUS[key]) triggerJutsu(key);
-  };
-});
-
-async function startJutsuEngine() {
-  showToast("⏳ Loading AI Hand Tracker...", "#38bdf8", 2800);
-  try {
-    const vision = await FilesetResolver.forVisionTasks(
-      "https://jsdelivr.net"
-    );
-    landmarker = await HandLandmarker.createFromOptions(vision, {
-      baseOptions: {
-        modelAssetPath: "https://googleapis.com",
-        delegate: "GPU"
-      },
-      runningMode: "VIDEO",
-      numHands: 2
-    });
-    showToast("✅ Hands Ready • Make a Sign or Tap Below", "#10b981", 2400);
-    requestAnimationFrame(jutsuLoop);
-  } catch (e) {
-    showToast("Tap any Jutsu icon below to cast!", "#c084fc", 3000);
-  }
-}
-
-function dist(a, b) {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
-function triggerJutsu(key) {
-  if (Date.now() < jutsuCooldown) return;
-  const j = JUTSUS[key];
-  jutsuCooldown = Date.now() + 3000;
-  const slot = document.querySelector(`.j-slot[data-j="${key}"]`);
-  if (slot) {
-    slot.classList.add("lit");
-    setTimeout(() => slot.classList.remove("lit"), 1600);
-  }
-  triggerFinisher({ name: j.name, ico: "🔮", color: j.color, bg: j.bg });
-  spawnFloatingText(`-${j.dmg} DMG`, j.color);
-  sendAttack(j.name, j.dmg);
-}
-
-function detectJutsu(hands) {
-  if (!hands.length || Date.now() < jutsuCooldown) return;
-  const h = hands.at(0);
-  const wrist = h.at(0), thumbTip = h.at(4), indexTip = h.at(8), middleTip = h.at(12), ringTip = h.at(16), pinkyTip = h.at(20);
-  const pinch = dist(thumbTip, indexTip) < 0.055;
-  const indexUp = dist(indexTip, wrist) > 0.26;
-  const middleUp = dist(middleTip, wrist) > 0.26;
-  const ringDown = dist(ringTip, wrist) < 0.18;
-  const pinkyDown = dist(pinkyTip, wrist) < 0.18;
-  const allOpen = indexUp && middleUp && dist(ringTip, wrist) > 0.24 && dist(pinkyTip, wrist) > 0.22;
-  const fist = dist(indexTip, wrist) < 0.16 && dist(middleTip, wrist) < 0.16;
-
-  if (pinch && middleUp) return triggerJutsu("purple");
-  if (indexUp && !middleUp && ringDown && pinkyDown) return triggerJutsu("red");
-  if (indexUp && middleUp && ringDown && pinkyDown) return triggerJutsu("chidori");
-  if (allOpen && Math.abs(h.at(9).x - 0.5) < 0.18 && Math.abs(h.at(9).y - 0.5) < 0.18) return triggerJutsu("rasengan");
-  if (hands.length === 2 && dist(hands.at(0).at(9), hands.at(1).at(9)) < 0.17) return triggerJutsu("clone");
-  if (fist && wrist.y < 0.36) return triggerJutsu("domain");
-}
-
-function jutsuLoop() {
-  if (landmarker && video.readyState >= 2) {
-    const res = landmarker.detectForVideo(video, performance.now());
-    const hands = res.landmarks || new Array();
-    fxCanvas.width = window.innerWidth;
-    fxCanvas.height = window.innerHeight;
-    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-
-    for (const h of hands) {
-      const palm = h.at(9);
-      const x = (1 - palm.x) * fxCanvas.width;
-      const y = palm.y * fxCanvas.height;
-      const grad = fxCtx.createRadialGradient(x, y, 6, x, y, 95);
-      grad.addColorStop(0, "rgba(192,132,252,0.92)");
-      grad.addColorStop(1, "rgba(0,0,0,0)");
-      fxCtx.fillStyle = grad;
-      fxCtx.beginPath();
-      fxCtx.arc(x, y, 95, 0, Math.PI * 2);
-      fxCtx.fill();
-    }
-    detectJutsu(hands);
-  }
-  requestAnimationFrame(jutsuLoop);
-}
-// 4-Letter Room Multiplayer
-function randomCode() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let out = "";
-  for (let i = 0; i < 4; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
-  return out;
-}
-
-document.getElementById("create-room-btn").onclick = () => {
-  if (typeof Peer === "undefined") return;
-  const code = randomCode();
-  activeRoomCode = code;
-  statusLine.innerText = "Creating room...";
-  peer = new Peer("lwj-" + code);
-  peer.on("open", () => {
-    document.getElementById("code-banner").style.display = "flex";
-    document.getElementById("room-code-display").innerText = code;
-    statusLine.innerText = `Share ${code} with a friend, then pick a mode!`;
-  });
-  peer.on("connection", (c) => {
-    conn = c;
-    bindConnection();
-    statusLine.innerText = "✅ Friend Joined! Pick any mode to battle!";
-  });
-};
-
-document.getElementById("share-code-btn").onclick = () => {
-  if (navigator.clipboard && activeRoomCode) {
-    navigator.clipboard.writeText(activeRoomCode);
-    document.getElementById("share-code-btn").innerText = "COPIED!";
-    setTimeout(() => { document.getElementById("share-code-btn").innerText = "COPY CODE"; }, 1500);
-  }
-};
-
-document.getElementById("join-room-btn").onclick = () => {
-  if (typeof Peer === "undefined") return;
-  const code = document.getElementById("join-code-input").value.trim().toUpperCase();
-  if (code.length !== 4) { statusLine.innerText = "Enter a 4-letter code first"; return; }
-  statusLine.innerText = `Joining ${code}...`;
-  peer = new Peer();
-  peer.on("open", () => {
-    conn = peer.connect("lwj-" + code);
-    bindConnection();
-  });
-};
-
-function bindConnection() {
-  conn.on("open", () => {
-    statusLine.innerText = "🔥 CONNECTED! Pick a Mode to Battle!";
-    syncHP();
-  });
-  conn.on("data", (data) => {
-    if (data.type === "attack") {
-      if (Date.now() - lastMyAttackTime < 1500) {
-        triggerClash(lastMyAttackName, data.name);
-      } else {
-        takeDamage(data.damage, `⚠️ HIT BY ${data.name}`, data.finisher);
-      }
-    } else if (data.type === "hp") {
-      enemyHP = data.hp;
-      updateHPUI();
-    } else if (data.type === "clash_win") {
-      takeDamage(40, "💥 LOST JUTSU CLASH!", null);
-    }
-  });
-}
-
-function sendAttack(name, damage) {
-  lastMyAttackTime = Date.now();
-  lastMyAttackName = name;
-  if (conn && conn.open) conn.send({ type: "attack", name, damage, finisher: loadout.finisher });
-}
-
-function takeDamage(dmg, msg, attackerFinisher) {
-  myHP = Math.max(0, myHP - dmg);
-  updateHPUI();
-  syncHP();
-  if (navigator.vibrate) navigator.vibrate(250);
-  const vig = document.getElementById("vignette");
-  vig.style.boxShadow = "inset 0 0 90px #f43f5e";
-  setTimeout(() => { vig.style.boxShadow = "none"; }, 350);
-  showToast(msg, "#f43f5e", 1800);
-  spawnFloatingText(`-${dmg} HP`, "#f43f5e");
-
-  if (myHP <= 0) {
-    if (attackerFinisher) triggerFinisher(attackerFinisher);
-    setTimeout(() => {
-      alert("💀 ELIMINATED! Tap OK for Rematch.");
-      myHP = 100; enemyHP = 100;
-      updateHPUI(); syncHP();
-    }, 1200);
-  }
-}
-
-function triggerClash(myMove, enemyMove) {
-  let taps = 0;
-  const overlay = document.createElement("div");
-  overlay.style.cssText = "position:fixed;inset:0;z-index:50;background:radial-gradient(circle,#7e22ce,#03050a);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;";
-  overlay.innerHTML = `<h2 style="font-size:2rem;color:#facc15;margin-bottom:10px;">⚡ JUTSU CLASH! ⚡</h2><p style="margin-bottom:20px;">${myMove} VS ${enemyMove}</p><button id="clash-tap-btn" style="width:190px;height:190px;border-radius:50%;border:4px solid #fff;background:#ec4899;color:#fff;font-size:1.4rem;font-weight:900;">TAP FAST!</button>`;
-  document.body.appendChild(overlay);
-  document.getElementById("clash-tap-btn").onclick = () => {
-    taps++;
-    if (taps >= 12) {
-      overlay.remove();
-      if (conn && conn.open) conn.send({ type: "clash_win" });
-      triggerFinisher(loadout.finisher);
-    }
-  };
-  setTimeout(() => { if (document.body.contains(overlay)) overlay.remove(); }, 3000);
-}
-
-function syncHP() { if (conn && conn.open) conn.send({ type: "hp", hp: myHP }); }
-function updateHPUI() {
-  document.getElementById("hp-text").innerText = myHP;
-  document.getElementById("foe-text").innerText = enemyHP;
-  document.getElementById("hp-bar").style.width = `${myHP}%`;
-  document.getElementById("foe-bar").style.width = `${enemyHP}%`;
-}
-
-// Viral Clip Recorder
-const recCanvas = document.createElement("canvas");
-const recCtx = recCanvas.getContext("2d");
-let recorder = null, chunks = new Array(), recording = false, recTimer = null, recSecs = 0;
-const recBtn = document.getElementById("rec-btn");
-const recLabel = document.getElementById("rec-label");
+// 7. Viral Clip Recorder
+var recCanvas = document.createElement("canvas");
+var recCtx = recCanvas.getContext("2d");
+var recorder = null;
+var chunks = new Array();
+var recording = false;
+var recTimer = null;
+var recSecs = 0;
+var recBtn = document.getElementById("rec-btn");
+var recLabel = document.getElementById("rec-label");
 
 function drawCompositeFrame() {
   if (!recording) return;
@@ -432,43 +364,55 @@ function drawCompositeFrame() {
   recCanvas.height = window.innerHeight;
   if (video.readyState >= 2) {
     recCtx.save();
-    if (currentMode === "jutsu") { recCtx.translate(recCanvas.width, 0); recCtx.scale(-1, 1); }
+    if (currentMode === "jutsu") {
+      recCtx.translate(recCanvas.width, 0);
+      recCtx.scale(-1, 1);
+    }
     recCtx.drawImage(video, 0, 0, recCanvas.width, recCanvas.height);
     recCtx.restore();
   }
-  if (renderer && renderer.domElement) recCtx.drawImage(renderer.domElement, 0, 0, recCanvas.width, recCanvas.height);
+  if (renderer && renderer.domElement) {
+    recCtx.drawImage(renderer.domElement, 0, 0, recCanvas.width, recCanvas.height);
+  }
   recCtx.drawImage(fxCanvas, 0, 0, recCanvas.width, recCanvas.height);
-  recCtx.fillStyle = "rgba(5, 8, 17, 0.72)";
+  recCtx.fillStyle = "rgba(6, 7, 13, 0.78)";
   recCtx.fillRect(14, recCanvas.height - 46, 220, 30);
-  recCtx.fillStyle = loadout.skin.hex;
+  recCtx.fillStyle = "#fde047";
   recCtx.font = "900 13px sans-serif";
-  recCtx.fillText("⚡ CURSED ARENA AR", 24, recCanvas.height - 26);
+  recCtx.fillText("✦ CURSED ARENA AR", 24, recCanvas.height - 26);
   requestAnimationFrame(drawCompositeFrame);
 }
 
-recBtn.onclick = () => {
+recBtn.onclick = function () {
   if (!recording) {
-    recording = true; recSecs = 0; drawCompositeFrame();
-    const stream = recCanvas.captureStream(30);
+    recording = true;
+    recSecs = 0;
+    drawCompositeFrame();
+    var stream = recCanvas.captureStream(30);
     recorder = new MediaRecorder(stream);
     chunks = new Array();
-    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-    recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: "video/webm" });
-      const a = document.createElement("a");
+    recorder.ondataavailable = function (e) {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+    recorder.onstop = function () {
+      var blob = new Blob(chunks, { type: "video/webm" });
+      var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "cursed-arena-clip.webm";
+      a.download = "cursed-arena-prime.webm";
       a.click();
     };
     recorder.start();
     recBtn.classList.add("active");
     recLabel.innerText = "0:00";
-    recTimer = setInterval(() => {
+    recTimer = setInterval(function () {
       recSecs++;
-      recLabel.innerText = `0:${recSecs < 10 ? "0" + recSecs : recSecs}`;
+      recLabel.innerText = "0:" + (recSecs < 10 ? "0" + recSecs : recSecs);
     }, 1000);
   } else {
-    recording = false; clearInterval(recTimer); recorder.stop();
-    recBtn.classList.remove("active"); recLabel.innerText = "REC CLIP";
+    recording = false;
+    clearInterval(recTimer);
+    recorder.stop();
+    recBtn.classList.remove("active");
+    recLabel.innerText = "REC CLIP";
   }
 };
