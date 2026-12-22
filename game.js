@@ -1,41 +1,44 @@
-// 1. Tactical Weapons, Skins, Charms & Finishers Catalog
-function getGunSVG(id, accentColor) {
-  if (id === "viper") {
-    return '<svg viewBox="0 0 260 110" width="230" height="96"><rect x="65" y="22" width="145" height="24" rx="4" fill="#1e293b" stroke="' + accentColor + '" stroke-width="2.5"/><rect x="75" y="16" width="110" height="8" rx="2" fill="' + accentColor + '"/><polygon points="75,46 112,46 98,98 62,98" fill="#0f172a" stroke="#475569" stroke-width="2"/><rect x="115" y="46" width="26" height="16" rx="4" fill="none" stroke="' + accentColor + '" stroke-width="2.5"/><circle cx="155" cy="48" r="5" fill="' + accentColor + '"/></svg>';
-  }
-  if (id === "nova") {
-    return '<svg viewBox="0 0 260 110" width="230" height="96"><rect x="70" y="20" width="140" height="28" rx="4" fill="#334155" stroke="' + accentColor + '" stroke-width="2.5"/><rect x="95" y="24" width="38" height="22" rx="3" fill="' + accentColor + '"/><polygon points="65,48 98,48 82,98 50,98" fill="#cbd5e1"/><rect x="145" y="48" width="55" height="8" fill="#1e293b"/></svg>';
-  }
-  if (id === "echo") {
-    return '<svg viewBox="0 0 260 110" width="230" height="96"><rect x="55" y="26" width="135" height="22" rx="3" fill="#1e293b" stroke="' + accentColor + '" stroke-width="2.5"/><rect x="190" y="31" width="48" height="10" fill="#475569"/><polygon points="125,48 145,48 136,96 116,96" fill="' + accentColor + '"/><polygon points="75,48 98,48 88,88 66,88" fill="#0f172a"/><polygon points="15,28 55,28 55,46 22,58" fill="none" stroke="#64748b" stroke-width="3"/></svg>';
-  }
-  return '<svg viewBox="0 0 260 110" width="230" height="96"><rect x="45" y="24" width="175" height="26" rx="4" fill="#0f172a" stroke="' + accentColor + '" stroke-width="2.5"/><rect x="110" y="10" width="44" height="14" rx="2" fill="' + accentColor + '"/><polygon points="130,50 155,50 148,96 123,96" fill="#334155"/><polygon points="82,50 105,50 96,92 74,92" fill="#1e293b"/><polygon points="12,26 45,26 45,54 12,64" fill="#1e293b"/></svg>';
+// 1. Real Uploaded Audio + Ultra 3D Armory Catalog
+var SFX = {
+  reload: new Audio("./reload.mp3"),
+  light: new Audio("./fire-light.mp3"),
+  heavy: new Audio("./fire-heavy.mp3")
+};
+
+function playGunSound(kind) {
+  try {
+    var clip = SFX[kind];
+    if (clip) {
+      clip.currentTime = 0;
+      clip.play().catch(function () {});
+    }
+  } catch (e) {}
 }
 
 var ARMORY = {
   guns: [
-    { id: "viper", name: "VIPER", rarity: "LEGENDARY SIDEARM", dmg: 35, mag: 15, bolts: 2, desc: "Precision heavy tactical pistol" },
-    { id: "nova", name: "NOVA", rarity: "EXOTIC REVOLVER", dmg: 55, mag: 8, bolts: 1, desc: "High-caliber plasma hand cannon" },
-    { id: "echo", name: "ECHO", rarity: "RAPID SMG", dmg: 25, mag: 35, bolts: 3, desc: "Ultra-fast triple-burst SMG" },
-    { id: "vega", name: "VEGA", rarity: "ASSAULT RIFLE", dmg: 45, mag: 30, bolts: 2, desc: "Heavy rail-assisted combat rifle" }
+    { id: "bloom", name: "MYSTIC BLOOM", rarity: "MYTHIC LOTUS RIFLE", dmg: 40, mag: 30, bolts: 2, sfx: "light", desc: "Petal-forged plasma assault rifle" },
+    { id: "serpent", name: "JADE SERPENT", rarity: "EXOTIC AK-47", dmg: 50, mag: 30, bolts: 2, sfx: "heavy", desc: "Carved emerald dragon rifle" },
+    { id: "talon", name: "TALON CRIMSON", rarity: "MARKSMAN DMR", dmg: 75, mag: 15, bolts: 1, sfx: "heavy", desc: "Scoped red-dragon sniper rifle" },
+    { id: "sovereign", name: "CRIMSON ONI", rarity: "TACTICAL CARBINE", dmg: 35, mag: 35, bolts: 3, sfx: "light", desc: "Anodized red holo-sight carbine" }
   ],
   skins: [
-    { id: "oni", name: "CRIMSON ONI", ico: "👹", hex: "#f43f5e", num: 0xf43f5e, desc: "Red anodized tactical frame" },
-    { id: "sakura", name: "MYSTIC BLOOM", ico: "🌸", hex: "#f472b6", num: 0xf472b6, desc: "Rose-gold & petal finish" },
-    { id: "cyan", name: "CYBER PULSE", ico: "💎", hex: "#38bdf8", num: 0x38bdf8, desc: "Electric neon blue chassis" },
-    { id: "gold", name: "SHAKA GOLD", ico: "👑", hex: "#fde047", num: 0xfde047, desc: "24K champion gold plating" }
+    { id: "lotus", name: "LOTUS PETAL", ico: "🌸", hex: "#f472b6", primary: 0xf472b6, trim: 0xfde047, desc: "Rose-gold & sakura shimmer" },
+    { id: "jade", name: "EMERALD JADE", ico: "🐉", hex: "#34d399", primary: 0x10b981, trim: 0xfacc15, desc: "Ancient jade & bronze finish" },
+    { id: "crimson", name: "CRIMSON ONI", ico: "👹", hex: "#f43f5e", primary: 0xe11d48, trim: 0x38bdf8, desc: "Blood-red metallic chassis" },
+    { id: "darkzero", name: "VOID VIPER", ico: "👾", hex: "#c084fc", primary: 0x9333ea, trim: 0x38bdf8, desc: "Neon purple & cyan esports wrap" }
   ],
   charms: [
-    { id: "dragon", name: "GOLDEN DRAGON", ico: "🐉", hex: 0xf59e0b, desc: "Coiled imperial dragon buddy" },
+    { id: "dragon", name: "GOLDEN DRAGON", ico: "🐉", hex: 0xf59e0b, desc: "Imperial coiled dragon buddy" },
     { id: "crow", name: "SHADOW CROW", ico: "🐦‍⬛", hex: 0xa855f7, desc: "Obsidian spirit raven charm" },
     { id: "heart", name: "PIXEL HEART", ico: "❤️", hex: 0xf43f5e, desc: "8-bit crimson life charm" },
-    { id: "glove", name: "KNOCKOUT GLOVE", ico: "🥊", hex: 0xef4444, desc: "Heavyweight red boxing charm" }
+    { id: "glove", name: "KNOCKOUT GLOVE", ico: "🥊", hex: 0xef4444, desc: "Heavyweight boxing glove charm" }
   ],
   finishers: [
-    { id: "lightning", name: "ORBITAL STRIKE", ico: "⚡", color: "#38bdf8", mp4: "./assets/finishers/lightning.mp4", bg: "radial-gradient(circle, rgba(56,189,248,0.92), rgba(7,12,24,0.96))" },
-    { id: "sakura", name: "LOTUS SLASH", ico: "🌸", color: "#f472b6", mp4: "./assets/finishers/sakura.mp4", bg: "radial-gradient(circle, rgba(244,114,182,0.92), rgba(7,12,24,0.96))" },
-    { id: "collapse", name: "HOLLOW VOID", ico: "🟣", color: "#c084fc", mp4: "./assets/finishers/collapse.mp4", bg: "radial-gradient(circle, rgba(168,85,247,0.92), rgba(0,0,0,0.98))" },
-    { id: "nova", name: "SOLAR BLAST", ico: "☀️", color: "#fde047", mp4: "./assets/finishers/nova.mp4", bg: "radial-gradient(circle, rgba(250,204,21,0.92), rgba(15,10,0,0.96))" }
+    { id: "chidori", name: "CHIDORI STRIKE", ico: "⚡", color: "#38bdf8", mp4: "./chidori.mp4", bg: "radial-gradient(circle, rgba(56,189,248,0.92), rgba(6,9,19,0.96))" },
+    { id: "purple", name: "HOLLOW PURPLE", ico: "🟣", color: "#c084fc", mp4: "./hollow-purple.mp4", bg: "radial-gradient(circle, rgba(168,85,247,0.92), rgba(0,0,0,0.98))" },
+    { id: "kame", name: "KAMEHAMEHA", ico: "🔵", color: "#60a5fa", mp4: "./kamehameha.mp4", bg: "radial-gradient(circle, rgba(59,130,246,0.92), rgba(6,9,19,0.96))" },
+    { id: "domain", name: "UNLIMITED VOID", ico: "⛩️", color: "#fb7185", mp4: "./domain.mp4", bg: "radial-gradient(circle, rgba(225,29,72,0.92), rgba(0,0,0,0.98))" }
   ]
 };
 
@@ -49,8 +52,8 @@ var loadout = {
 var selectedMode = "laser";
 var currentMode = null;
 var activeCat = "guns";
-var ammo = 15;
-var maxAmmo = 15;
+var ammo = 30;
+var maxAmmo = 30;
 var isADS = false;
 var myHP = 100;
 var enemyHP = 100;
@@ -58,14 +61,95 @@ var peer = null;
 var conn = null;
 var lastMyAttackTime = 0;
 var lastMyAttackName = "";
-var audioCtx = null;
 
-var video = document.getElementById("camera-feed");
+var backVideo = document.getElementById("camera-back");
+var frontVideo = document.getElementById("camera-front");
 var fxCanvas = document.getElementById("fx-canvas");
 var fxCtx = fxCanvas.getContext("2d");
 var cutsceneVideo = document.getElementById("cutscene-video");
 
-// 2. Lobby Navigation & Armory Rendering
+// 2. Real Multi-Part 3D Gun Mesh Builder (Used in Lobby & In-Game AR!)
+function create3DGunModel() {
+  var group = new THREE.Group();
+  var bodyMat = new THREE.MeshStandardMaterial({ color: loadout.skin.primary, metalness: 0.75, roughness: 0.25 });
+  var darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.3 });
+  var glowMat = new THREE.MeshBasicMaterial({ color: loadout.skin.trim });
+
+  var barrelLen = loadout.gun.id === "talon" ? 1.45 : (loadout.gun.id === "serpent" ? 1.25 : 1.05);
+  var receiver = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, barrelLen), bodyMat);
+  var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.45, 12), darkMat);
+  barrel.rotation.x = Math.PI / 2;
+  barrel.position.set(0, 0.03, -barrelLen * 0.5 - 0.18);
+
+  var topRail = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.03, barrelLen * 0.88), glowMat);
+  topRail.position.y = 0.095;
+
+  var scope = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.28), darkMat);
+  scope.position.set(0, 0.15, -0.05);
+
+  var mag = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.28, 0.14), bodyMat);
+  mag.position.set(0, -0.18, -0.12);
+  mag.rotation.x = 0.2;
+
+  var grip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.12), darkMat);
+  grip.position.set(0, -0.16, 0.24);
+  grip.rotation.x = -0.25;
+
+  var stock = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.38), darkMat);
+  stock.position.set(0, -0.02, barrelLen * 0.5 + 0.16);
+
+  // Dangling 3D Gun Charm on left side
+  var charm = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), new THREE.MeshBasicMaterial({ color: loadout.charm.hex }));
+  charm.position.set(-0.11, -0.05, -0.15);
+  charm.name = "charm";
+
+  group.add(receiver, barrel, topRail, scope, mag, grip, stock, charm);
+  return group;
+}
+
+// 3. Live 3D Rotating Showcase inside the Home Lobby
+var lobbyScene, lobbyCam, lobbyRenderer, lobbyGun;
+function initLobby3D() {
+  var box = document.getElementById("lobby-3d-stage");
+  if (!box || typeof THREE === "undefined") return;
+  lobbyScene = new THREE.Scene();
+  lobbyCam = new THREE.PerspectiveCamera(45, (box.clientWidth || 340) / (box.clientHeight || 160), 0.1, 20);
+  lobbyCam.position.set(0, 0.15, 2.3);
+
+  lobbyRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  lobbyRenderer.setSize(box.clientWidth || 340, box.clientHeight || 160);
+  lobbyRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  box.innerHTML = "";
+  box.appendChild(lobbyRenderer.domElement);
+
+  lobbyScene.add(new THREE.AmbientLight(0xffffff, 1.4));
+  var keyLight = new THREE.DirectionalLight(0xffffff, 3.0);
+  keyLight.position.set(3, 4, 4);
+  lobbyScene.add(keyLight);
+
+  refreshLobby3DGun();
+
+  function spinLobby() {
+    requestAnimationFrame(spinLobby);
+    if (lobbyGun) {
+      lobbyGun.rotation.y = Math.sin(performance.now() * 0.0012) * 0.65 + 1.1;
+      var ch = lobbyGun.getObjectByName("charm");
+      if (ch) ch.rotation.z = Math.sin(performance.now() * 0.004) * 0.35;
+    }
+    lobbyRenderer.render(lobbyScene, lobbyCam);
+  }
+  spinLobby();
+}
+
+function refreshLobby3DGun() {
+  if (!lobbyScene) return;
+  if (lobbyGun) lobbyScene.remove(lobbyGun);
+  lobbyGun = create3DGunModel();
+  lobbyGun.rotation.y = 1.1;
+  lobbyScene.add(lobbyGun);
+}
+
+// 4. Lobby Navigation & Armory Cards
 document.querySelectorAll(".nav-btn").forEach(function (btn) {
   btn.onclick = function () {
     document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.remove("active"); });
@@ -101,11 +185,11 @@ function syncLobbyUI() {
   document.getElementById("home-gun-name").innerText = loadout.gun.name;
   document.getElementById("home-gun-name").style.color = loadout.skin.hex;
   document.getElementById("home-skin-charm").innerText = loadout.skin.name + " • " + loadout.charm.name + " • " + loadout.finisher.name;
-  document.getElementById("hero-svg-box").innerHTML = getGunSVG(loadout.gun.id, loadout.skin.hex);
   document.getElementById("armory-equipped-txt").innerText = "EQUIPPED: " + loadout.gun.name + " • " + loadout.skin.name;
   maxAmmo = loadout.gun.mag;
   ammo = maxAmmo;
   document.getElementById("ammo-display").innerText = ammo + " / ∞";
+  refreshLobby3DGun();
 }
 
 function renderArmoryCards() {
@@ -118,41 +202,26 @@ function renderArmoryCards() {
   list.forEach(function (item) {
     var card = document.createElement("div");
     card.className = "armory-card" + (item.id === equippedId ? " equipped" : "");
-    var art = activeCat === "guns" ? getGunSVG(item.id, loadout.skin.hex) : '<span style="font-size:2.4rem;">' + item.ico + '</span>';
+    var badge = item.ico || "🔫";
     card.innerHTML =
-      '<div class="card-art">' + art + '</div>' +
-      '<div class="card-foot"><span class="card-name">' + item.name + '</span><span class="card-host">' + (item.id === equippedId ? "EQUIPPED" : "") + '</span></div>';
+      '<div class="card-art">' + badge + '</div>' +
+      '<div class="card-foot"><span class="card-name">' + item.name + '</span><span class="card-tag">' + (item.id === equippedId ? "EQUIPPED" : "") + '</span></div>';
     card.onclick = function () {
       loadout[key] = item;
       syncLobbyUI();
       renderArmoryCards();
-      playSFX("laser");
+      playGunSound("reload");
     };
     row.appendChild(card);
   });
 }
 
-syncLobbyUI();
-renderArmoryCards();
-// 3. Audio, Toast & Cutscene Finisher Engine
-function playSFX(type) {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    var now = audioCtx.currentTime;
-    var osc = audioCtx.createOscillator();
-    var gain = audioCtx.createGain();
-    osc.type = type === "laser" ? (loadout.gun.id === "nova" ? "square" : "sawtooth") : "triangle";
-    osc.frequency.setValueAtTime(type === "laser" ? (loadout.gun.id === "nova" ? 420 : 940) : 110, now);
-    osc.frequency.exponentialRampToValueAtTime(type === "laser" ? 95 : 660, now + (type === "laser" ? 0.15 : 0.55));
-    gain.gain.setValueAtTime(type === "laser" ? 0.2 : 0.32, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (type === "laser" ? 0.15 : 0.6));
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(now + (type === "laser" ? 0.15 : 0.6));
-  } catch (e) {}
-}
-
+window.addEventListener("load", function () {
+  initLobby3D();
+  syncLobbyUI();
+  renderArmoryCards();
+});
+// 5. Cutscene Player, Toasts & Camera Launcher
 function showToast(text, color, ms) {
   var toast = document.getElementById("toast-banner");
   toast.style.display = "block";
@@ -164,7 +233,6 @@ function showToast(text, color, ms) {
 }
 
 function playCutsceneOrOverlay(mp4Path, title, color, bg) {
-  playSFX("jutsu");
   if (navigator.vibrate) navigator.vibrate(260);
   var overlay = document.getElementById("finisher-overlay");
   overlay.style.display = "flex";
@@ -185,39 +253,44 @@ function playCutsceneOrOverlay(mp4Path, title, color, bg) {
   }
 }
 
-// 4. Launch AR Camera & Landscape HUD
 document.getElementById("btn-play").onclick = async function () {
   currentMode = selectedMode;
-  var facing = currentMode === "jutsu" ? "user" : "environment";
   try {
-    var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
-    video.srcObject = stream;
-    video.style.transform = facing === "user" ? "scaleX(-1)" : "none";
+    // Always open Back Camera as Main AR View so you aim at friends/room!
+    var backStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" },
+      audio: false
+    });
+    backVideo.srcObject = backStream;
 
     document.getElementById("lobby-screen").style.display = "none";
     document.getElementById("hud").style.display = "block";
     document.getElementById("fps-controls").style.display = currentMode === "laser" ? "block" : "none";
     document.getElementById("crosshair").style.display = currentMode === "laser" ? "block" : "none";
+    document.getElementById("pip-wrapper").style.display = currentMode === "jutsu" ? "block" : "none";
     document.getElementById("jutsu-dock").style.display = currentMode === "jutsu" ? "flex" : "none";
 
-    if (currentMode === "laser") startLaserEngine();
-    if (currentMode === "jutsu") startJutsuEngine();
+    if (currentMode === "laser") {
+      startLaserEngine();
+    } else {
+      startDualCamJutsuEngine();
+    }
   } catch (err) {
-    alert("Camera permission needed! Please tap Allow in Chrome or Safari.");
+    alert("Camera permission required! Please allow Camera access in your browser.");
   }
 };
 
 document.getElementById("exit-btn").onclick = function () { location.reload(); };
 
-// 5. AIM, FIRE & RELOAD Controls + 3D Gun & Charm
+// 6. Mode 1: 3D Gun AR (AIM, FIRE & RELOAD with Real .mp3 Sounds)
 var scene, camera, renderer, drones = new Array(), lasers = new Array(), kills = 0;
-var weaponGroup = null, charmMesh = null, recoilZ = 0;
+var weaponGroup = null, recoilZ = 0;
 
 document.getElementById("btn-aim").onclick = function () {
   isADS = !isADS;
   document.getElementById("btn-aim").classList.toggle("active", isADS);
   document.getElementById("crosshair").classList.toggle("ads", isADS);
-  video.style.transform = isADS ? "scale(1.35)" : "scale(1)";
+  backVideo.style.transform = isADS ? "scale(1.35)" : "scale(1)";
   if (camera) {
     camera.fov = isADS ? 46 : 70;
     camera.updateProjectionMatrix();
@@ -225,17 +298,18 @@ document.getElementById("btn-aim").onclick = function () {
 };
 
 document.getElementById("btn-reload").onclick = function () {
-  showToast("↻ RELOADING...", "#fde047", 900);
-  playSFX("laser");
+  playGunSound("reload");
+  showToast("↻ RELOADING...", "#fde047", 1000);
   setTimeout(function () {
     ammo = maxAmmo;
     document.getElementById("ammo-display").innerText = ammo + " / ∞";
-  }, 600);
+  }, 750);
 };
 
 document.getElementById("btn-fire").onclick = function () {
   if (currentMode !== "laser") return;
   if (ammo <= 0) {
+    playGunSound("reload");
     showToast("EMPTY! TAP YELLOW RELOAD ↻", "#f43f5e", 1200);
     return;
   }
@@ -244,50 +318,25 @@ document.getElementById("btn-fire").onclick = function () {
   fireLaser();
 };
 
-function build3DWeapon() {
-  if (!scene || typeof THREE === "undefined") return;
-  if (weaponGroup) scene.remove(weaponGroup);
-  weaponGroup = new THREE.Group();
-
-  var len = loadout.gun.id === "vega" ? 1.35 : (loadout.gun.id === "echo" ? 0.95 : 0.72);
-  var body = new THREE.Mesh(
-    new THREE.BoxGeometry(0.14, 0.18, len),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.25 })
-  );
-  var trim = new THREE.Mesh(
-    new THREE.BoxGeometry(0.155, 0.045, len * 0.92),
-    new THREE.MeshBasicMaterial({ color: loadout.skin.num })
-  );
-  trim.position.y = 0.055;
-
-  charmMesh = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.05, 0),
-    new THREE.MeshBasicMaterial({ color: loadout.charm.hex })
-  );
-  charmMesh.position.set(-0.11, -0.05, -0.12);
-
-  weaponGroup.add(body, trim, charmMesh);
-  weaponGroup.position.set(0.45, -0.32, -0.72);
-  weaponGroup.rotation.set(0.04, 0.1, 0);
-  scene.add(weaponGroup);
-}
-
 function startLaserEngine() {
   if (typeof THREE === "undefined") return;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 100);
-  renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  var canvas = document.getElementById("webgl-canvas");
+  renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.domElement.style.cssText = "position:fixed;inset:0;z-index:3;pointer-events:none;";
-  document.body.appendChild(renderer.domElement);
 
   scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-  var dir = new THREE.DirectionalLight(0xffffff, 2.8);
+  var dir = new THREE.DirectionalLight(0xffffff, 3.0);
   dir.position.set(2, 5, 3);
   scene.add(dir);
 
-  build3DWeapon();
+  weaponGroup = create3DGunModel();
+  weaponGroup.position.set(0.45, -0.32, -0.72);
+  weaponGroup.rotation.set(0.04, 0.08, 0);
+  scene.add(weaponGroup);
+
   for (var i = 0; i < 4; i++) spawnDrone();
 
   function animate() {
@@ -298,9 +347,10 @@ function startLaserEngine() {
       var targetX = isADS ? 0.0 : 0.45;
       weaponGroup.position.x += (targetX - weaponGroup.position.x) * 0.25;
       weaponGroup.position.z = -0.72 + recoilZ;
-      if (charmMesh) {
-        charmMesh.rotation.z = Math.sin(t * 2.5) * 0.35;
-        charmMesh.rotation.y += 0.04;
+      var ch = weaponGroup.getObjectByName("charm");
+      if (ch) {
+        ch.rotation.z = Math.sin(t * 2.6) * 0.35;
+        ch.rotation.y += 0.04;
       }
     }
     drones.forEach(function (d) {
@@ -312,7 +362,7 @@ function startLaserEngine() {
     });
     for (var i = lasers.length - 1; i >= 0; i--) {
       var b = lasers[i];
-      b.position.z -= 1.4;
+      b.position.z -= 1.45;
       b.position.x *= 0.85;
       b.position.y *= 0.85;
       if (b.position.z < -18) { scene.remove(b); lasers.splice(i, 1); }
@@ -340,13 +390,13 @@ function spawnDrone() {
 }
 
 function fireLaser() {
-  playSFX("laser");
+  playGunSound(loadout.gun.sfx);
   recoilZ = 0.14;
   var offsets = loadout.gun.bolts === 1 ? new Array(0) : (loadout.gun.bolts === 3 ? new Array(-0.3, 0, 0.3) : new Array(-0.25, 0.25));
   for (var i = 0; i < offsets.length; i++) {
     var bolt = new THREE.Mesh(
       new THREE.CylinderGeometry(0.04, 0.04, 1.5, 8),
-      new THREE.MeshBasicMaterial({ color: loadout.skin.num })
+      new THREE.MeshBasicMaterial({ color: loadout.skin.primary })
     );
     bolt.rotation.x = Math.PI / 2;
     bolt.position.set(offsets[i], -0.3, -0.6);
@@ -377,16 +427,16 @@ function fireLaser() {
     sendAttack(loadout.gun.name, Math.round(loadout.gun.dmg * 0.4));
   }
 }
-// 6. Mode 2: Hand Jutsu AR & Cutscenes
+// 7. Mode 2: Dual-Camera Hand Jutsu Engine (Back AR Camera + Top-Right Front Mini-Player)
 var jutsuCooldown = 0;
 
 var JUTSUS = {
-  purple: { name: "HOLLOW PURPLE", color: "#c084fc", mp4: "./assets/cutscenes/hollow-purple.mp4", bg: "radial-gradient(circle, rgba(168,85,247,0.88), rgba(5,8,17,0.96))", dmg: 35 },
-  red: { name: "REVERSAL: RED", color: "#f43f5e", mp4: "./assets/cutscenes/red.mp4", bg: "radial-gradient(circle, rgba(244,63,94,0.88), rgba(5,8,17,0.96))", dmg: 30 },
-  chidori: { name: "CHIDORI: 1000 BIRDS", color: "#38bdf8", mp4: "./assets/cutscenes/chidori.mp4", bg: "radial-gradient(circle, rgba(56,189,248,0.9), rgba(5,8,17,0.96))", dmg: 30 },
-  rasengan: { name: "RASENGAN", color: "#0ea5e9", mp4: "./assets/cutscenes/rasengan.mp4", bg: "radial-gradient(circle, rgba(14,165,233,0.85), rgba(5,8,17,0.94))", dmg: 25 },
-  clone: { name: "SHADOW CLONE JUTSU", color: "#38bdf8", mp4: "./assets/cutscenes/shadow-clone.mp4", bg: "radial-gradient(circle, rgba(56,189,248,0.82), rgba(5,8,17,0.94))", dmg: 25 },
-  domain: { name: "DOMAIN EXPANSION", color: "#fb7185", mp4: "./assets/cutscenes/domain.mp4", bg: "radial-gradient(circle, rgba(225,29,72,0.92), rgba(0,0,0,0.98))", dmg: 45 }
+  demon: { name: "WATER SLASH: 10TH FORM", color: "#38bdf8", mp4: "./chidori.mp4", bg: "radial-gradient(circle, rgba(56,189,248,0.92), rgba(6,9,19,0.96))", dmg: 35 },
+  pull: { name: "UNIVERSAL PULL", color: "#f97316", mp4: "./universal-pull.mp4", bg: "radial-gradient(circle, rgba(249,115,22,0.92), rgba(6,9,19,0.96))", dmg: 35 },
+  domain: { name: "DOMAIN EXPANSION", color: "#fb7185", mp4: "./domain.mp4", bg: "radial-gradient(circle, rgba(225,29,72,0.94), rgba(0,0,0,0.98))", dmg: 50 },
+  kame: { name: "KAMEHAMEHA WAVE", color: "#60a5fa", mp4: "./kamehameha.mp4", bg: "radial-gradient(circle, rgba(59,130,246,0.92), rgba(6,9,19,0.96))", dmg: 40 },
+  chidori: { name: "CHIDORI: 1000 BIRDS", color: "#7dd3fc", mp4: "./chidori.mp4", bg: "radial-gradient(circle, rgba(14,165,233,0.92), rgba(6,9,19,0.96))", dmg: 35 },
+  purple: { name: "HOLLOW PURPLE", color: "#c084fc", mp4: "./hollow-purple.mp4", bg: "radial-gradient(circle, rgba(168,85,247,0.92), rgba(0,0,0,0.98))", dmg: 45 }
 };
 
 document.querySelectorAll(".j-slot").forEach(function (btn) {
@@ -399,65 +449,101 @@ document.querySelectorAll(".j-slot").forEach(function (btn) {
 function triggerJutsu(key) {
   if (Date.now() < jutsuCooldown) return;
   var j = JUTSUS[key];
-  jutsuCooldown = Date.now() + 2600;
+  jutsuCooldown = Date.now() + 2800;
+  var readout = document.getElementById("gesture-readout");
+  if (readout) readout.innerText = "🔥 " + j.name;
   playCutsceneOrOverlay(j.mp4, "🔮 " + j.name, j.color, j.bg);
   sendAttack(j.name, j.dmg);
 }
 
-function startJutsuEngine() {
-  showToast("🔮 Wave your hand or tap any Jutsu below!", "#38bdf8", 3000);
-  var lastMotionTime = 0;
-  var prevFrame = null;
-  var scanCanvas = document.createElement("canvas");
-  var scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
-  scanCanvas.width = 64;
-  scanCanvas.height = 48;
+async function startDualCamJutsuEngine() {
+  var readout = document.getElementById("gesture-readout");
+  showToast("🔮 Dual-Cam Active: Aim Back Cam at Rival, Show Hands in Top-Right!", "#c084fc", 3400);
 
-  function motionLoop() {
-    if (currentMode !== "jutsu") return;
-    if (video.readyState >= 2) {
-      scanCtx.drawImage(video, 0, 0, 64, 48);
-      var data = scanCtx.getImageData(0, 0, 64, 48).data;
-      if (prevFrame) {
-        var sumX = 0, sumY = 0, count = 0;
-        for (var i = 0; i < data.length; i += 16) {
-          if (Math.abs(data[i] - prevFrame[i]) > 45) {
-            sumX += (i / 4) % 64;
-            sumY += Math.floor((i / 4) / 64);
-            count++;
-          }
-        }
-        fxCanvas.width = window.innerWidth;
-        fxCanvas.height = window.innerHeight;
-        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-
-        if (count > 8) {
-          var cx = (1 - (sumX / count) / 64) * fxCanvas.width;
-          var cy = ((sumY / count) / 48) * fxCanvas.height;
-          var grad = fxCtx.createRadialGradient(cx, cy, 8, cx, cy, 105);
-          grad.addColorStop(0, "rgba(192, 132, 252, 0.9)");
-          grad.addColorStop(0.5, "rgba(56, 189, 248, 0.5)");
-          grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-          fxCtx.fillStyle = grad;
-          fxCtx.beginPath();
-          fxCtx.arc(cx, cy, 105, 0, Math.PI * 2);
-          fxCtx.fill();
-        }
-
-        if (count > 95 && Date.now() - lastMotionTime > 3200) {
-          lastMotionTime = Date.now();
-          var keys = Object.keys(JUTSUS);
-          triggerJutsu(keys[Math.floor(Math.random() * keys.length)]);
-        }
-      }
-      prevFrame = new Uint8ClampedArray(data);
-    }
-    requestAnimationFrame(motionLoop);
+  // Open Front Selfie Camera inside Top-Right Mini-Player
+  try {
+    var frontStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+    frontVideo.srcObject = frontStream;
+  } catch (e) {
+    if (readout) readout.innerText = "TAP JUTSU PILLS BELOW";
   }
-  motionLoop();
+
+  // Load MediaPipe Hand Landmarker dynamically for real finger sign recognition
+  var detector = null;
+  try {
+    var visionPkg = await import("https://jsdelivr.net");
+    var wasm = await visionPkg.FilesetResolver.forVisionTasks("https://jsdelivr.net");
+    detector = await visionPkg.HandLandmarker.createFromOptions(wasm, {
+      baseOptions: {
+        modelAssetPath: "https://googleapis.com",
+        delegate: "GPU"
+      },
+      runningMode: "VIDEO",
+      numHands: 2
+    });
+    if (readout) readout.innerText = "👌 OK  👍 PULL  🫰 DOMAIN";
+  } catch (err) {
+    if (readout) readout.innerText = "TAP JUTSU BUTTONS BELOW";
+  }
+
+  var pipCanvas = document.getElementById("pip-canvas");
+  var pipCtx = pipCanvas.getContext("2d");
+
+  function d(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  function handLoop() {
+    if (currentMode !== "jutsu") return;
+    if (detector && frontVideo.readyState >= 2) {
+      var res = detector.detectForVideo(frontVideo, performance.now());
+      var hands = res.landmarks || new Array();
+      pipCanvas.width = 195;
+      pipCanvas.height = 122;
+      pipCtx.clearRect(0, 0, 195, 122);
+
+      for (var i = 0; i < hands.length; i++) {
+        var h = hands[i];
+        var palm = h[9];
+        var px = palm.x * 195;
+        var py = palm.y * 122;
+        var grad = pipCtx.createRadialGradient(px, py, 3, px, py, 34);
+        grad.addColorStop(0, "rgba(192, 132, 252, 0.95)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        pipCtx.fillStyle = grad;
+        pipCtx.beginPath();
+        pipCtx.arc(px, py, 34, 0, Math.PI * 2);
+        pipCtx.fill();
+      }
+
+      if (hands.length > 0 && Date.now() >= jutsuCooldown) {
+        var h0 = hands[0];
+        var wrist = h0[0], thumb = h0[4], index = h0[8], middle = h0[12], ring = h0[16], pinky = h0[20];
+        var okPinch = d(thumb, index) < 0.055;
+        var snapPinch = d(thumb, middle) < 0.055;
+        var indexUp = d(index, wrist) > 0.26;
+        var middleUp = d(middle, wrist) > 0.26;
+        var ringUp = d(ring, wrist) > 0.24;
+        var pinkyUp = d(pinky, wrist) > 0.22;
+        var thumbUp = thumb.y < wrist.y - 0.14 && !indexUp && !middleUp;
+
+        if (okPinch && middleUp) triggerJutsu("demon");         // 👌 Demon Slayer Water Slash
+        else if (thumbUp) triggerJutsu("pull");                 // 👍 Universal Pull
+        else if (snapPinch && indexUp) triggerJutsu("domain");  // 🫰 Domain Expansion
+        else if (indexUp && middleUp && ringUp && pinkyUp) triggerJutsu("kame"); // 🖐️ Kamehameha
+        else if (indexUp && middleUp && !ringUp) triggerJutsu("chidori");        // ✌️ Chidori
+        else if (indexUp && !middleUp && !ringUp) triggerJutsu("purple");        // ☝️ Hollow Purple
+      }
+    }
+    requestAnimationFrame(handLoop);
+  }
+  handLoop();
 }
 
-// 7. 4-Letter Room PvP Multiplayer
+// 8. 4-Letter Room PvP Multiplayer
 function randomCode() {
   var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var out = "";
@@ -475,12 +561,12 @@ document.getElementById("create-room-btn").onclick = function () {
   peer = new Peer("lwj-" + code);
   peer.on("open", function () {
     document.getElementById("room-code-display").innerText = code;
-    document.getElementById("pvp-msg").innerText = "Share " + code + " with your rival, then go to HOME and tap PLAY!";
+    document.getElementById("pvp-msg").innerText = "Share " + code + " with your rival, then go to HOME and tap LAUNCH AR!";
   });
   peer.on("connection", function (c) {
     conn = c;
     bindConnection();
-    document.getElementById("pvp-msg").innerText = "✅ Rival Joined! Switch to HOME and tap PLAY!";
+    document.getElementById("pvp-msg").innerText = "✅ Rival Joined! Switch to HOME and tap LAUNCH AR!";
   });
 };
 
@@ -501,7 +587,7 @@ document.getElementById("join-room-btn").onclick = function () {
 
 function bindConnection() {
   conn.on("open", function () {
-    document.getElementById("pvp-msg").innerText = "🔥 CONNECTED! Switch to HOME and tap PLAY!";
+    document.getElementById("pvp-msg").innerText = "🔥 CONNECTED! Switch to HOME and tap LAUNCH AR!";
     syncHP();
   });
   conn.on("data", function (data) {
@@ -553,7 +639,7 @@ function takeDamage(dmg, msg, attackerFinisher) {
 function triggerClash(myMove, enemyMove) {
   var taps = 0;
   var overlay = document.createElement("div");
-  overlay.style.cssText = "position:fixed;inset:0;z-index:50;background:radial-gradient(circle,#7e22ce,#070c18);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;";
+  overlay.style.cssText = "position:fixed;inset:0;z-index:50;background:radial-gradient(circle,#7e22ce,#060913);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;";
   overlay.innerHTML = '<h2 style="font-size:2rem;color:#fde047;margin-bottom:8px;">⚡ JUTSU CLASH! ⚡</h2><p style="margin-bottom:16px;">' + myMove + " VS " + enemyMove + '</p><button id="clash-tap-btn" style="width:150px;height:150px;border-radius:50%;border:4px solid #fff;background:#ec4899;color:#fff;font-size:1.3rem;font-weight:900;">TAP FAST!</button>';
   document.body.appendChild(overlay);
   document.getElementById("clash-tap-btn").onclick = function () {
@@ -578,7 +664,7 @@ function updateHPUI() {
   document.getElementById("foe-bar").style.width = enemyHP + "%";
 }
 
-// 8. Viral Clip Recorder
+// 9. Viral Clip Recorder
 var recCanvas = document.createElement("canvas");
 var recCtx = recCanvas.getContext("2d");
 var recorder = null;
@@ -588,55 +674,54 @@ var recTimer = null;
 var recSecs = 0;
 var recBtn = document.getElementById("rec-btn");
 var recLabel = document.getElementById("rec-label");
-
 function drawCompositeFrame() {
-  if (!recording) return;
-  recCanvas.width = window.innerWidth;
-  recCanvas.height = window.innerHeight;
-  if (video.readyState >= 2) {
-    recCtx.save();
-    if (currentMode === "jutsu") {
-      recCtx.translate(recCanvas.width, 0);
-      recCtx.scale(-1, 1);
-    }
-    recCtx.drawImage(video, 0, 0, recCanvas.width, recCanvas.height);
-    recCtx.restore();
-  }
-  if (renderer && renderer.domElement) {
-    recCtx.drawImage(renderer.domElement, 0, 0, recCanvas.width, recCanvas.height);
-  }
-  recCtx.drawImage(fxCanvas, 0, 0, recCanvas.width, recCanvas.height);
-  requestAnimationFrame(drawCompositeFrame);
+if (!recording) return;
+recCanvas.width = window.innerWidth;
+recCanvas.height = window.innerHeight;
+if (backVideo.readyState >= 2) {
+recCtx.drawImage(backVideo, 0, 0, recCanvas.width, recCanvas.height);
 }
-
+var webglCanvas = document.getElementById("webgl-canvas");
+if (webglCanvas) {
+recCtx.drawImage(webglCanvas, 0, 0, recCanvas.width, recCanvas.height);
+}
+if (currentMode === "jutsu" && frontVideo.readyState >= 2) {
+recCtx.save();
+recCtx.translate(recCanvas.width - 18, 56);
+recCtx.scale(-1, 1);
+recCtx.drawImage(frontVideo, 0, 0, 195, 122);
+recCtx.restore();
+}
+requestAnimationFrame(drawCompositeFrame);
+}
 recBtn.onclick = function () {
-  if (!recording) {
-    recording = true;
-    recSecs = 0;
-    drawCompositeFrame();
-    var stream = recCanvas.captureStream(30);
-    recorder = new MediaRecorder(stream);
-    chunks = new Array();
-    recorder.ondataavailable = function (e) { if (e.data.size > 0) chunks.push(e.data); };
-    recorder.onstop = function () {
-      var blob = new Blob(chunks, { type: "video/webm" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "cursed-arena-landscape.webm";
-      a.click();
-    };
-    recorder.start();
-    recBtn.classList.add("active");
-    recLabel.innerText = "0:00";
-    recTimer = setInterval(function () {
-      recSecs++;
-      recLabel.innerText = "0:" + (recSecs < 10 ? "0" + recSecs : recSecs);
-    }, 1000);
-  } else {
-    recording = false;
-    clearInterval(recTimer);
-    recorder.stop();
-    recBtn.classList.remove("active");
+if (!recording) {
+recording = true;
+recSecs = 0;
+drawCompositeFrame();
+var stream = recCanvas.captureStream(30);
+recorder = new MediaRecorder(stream);
+chunks = new Array();
+recorder.ondataavailable = function (e) { if (e.data.size > 0) chunks.push(e.data); };
+recorder.onstop = function () {
+var blob = new Blob(chunks, { type: "video/webm" });
+var a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "cursed-arena-ultra.webm";
+a.click();
+};
+recorder.start();
+recBtn.classList.add("active");
+recLabel.innerText = "0:00";
+recTimer = setInterval(function () {
+recSecs++;
+recLabel.innerText = "0:" + (recSecs < 10 ? "0" + recSecs : recSecs);
+}, 1000);
+} else {
+recording = false;
+clearInterval(recTimer);
+recorder.stop();
+recBtn.classList.remove("active");
 recLabel.innerText = "REC";
 }
 };
