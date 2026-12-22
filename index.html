@@ -3,88 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CURSED ARENA // LIQUID GLASS AR</title>
-  <link rel="manifest" href="./manifest.json" />
+  <title>CURSED ARENA AR — 8-Player WebAR Battle</title>
   <link rel="stylesheet" href="./style.css" />
+  <link rel="manifest" href="./manifest.json" />
+  <!-- Core 3D, WebRTC Multiplayer & Hand-Tracking Libraries -->
+  <script src="https://cloudflare.com"></script>
+  <script src="https://unpkg.com"></script>
+  <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
 </head>
 <body>
+
+  <!-- Portrait Rotate Lock -->
   <div id="rotate-lock">
-    <div class="rot-icon">📱↻</div>
-    <h2>ROTATE TO LANDSCAPE</h2>
-    <p>Turn your device sideways for Ultra 3D AR Combat</p>
+    <div class="rot-icon">📱</div>
+    <h2>ROTATE DEVICE</h2>
+    <p>Switch to landscape mode to enter the AR Arena</p>
   </div>
 
-  <!-- Main Back AR Camera + 3D WebGL Layer -->
+  <!-- 18+ Age Verification & AR Safety Gate -->
+  <div id="age-gate" style="position:fixed;inset:0;z-index:990;background:radial-gradient(circle at center, rgba(15,23,42,0.94), #03050c);backdrop-filter:blur(24px);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div style="max-width:460px;width:100%;padding:26px;border-radius:30px;background:linear-gradient(155deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));border:1px solid rgba(255,255,255,0.28);box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.55), 0 24px 50px rgba(0,0,0,0.7);text-align:center;">
+      <div style="display:inline-block;padding:5px 14px;border-radius:999px;background:rgba(244,63,94,0.22);border:1px solid rgba(251,113,133,0.6);color:#fda4af;font-size:0.72rem;font-weight:900;letter-spacing:1.5px;margin-bottom:10px;">🔞 18+ MATURE ACTION &amp; AR SAFETY</div>
+      <h2 style="font-size:1.5rem;font-weight:900;letter-spacing:1px;margin-bottom:8px;color:#fff;">AGE &amp; AR SAFETY CHECK</h2>
+      <p style="font-size:0.78rem;color:#cbd5e1;line-height:1.45;margin-bottom:14px;">
+        This WebAR game contains simulated combat effects and uses your device camera locally. Please confirm you are <strong>18 years or older</strong>, stay aware of your physical surroundings, and obtain permission before recording others.
+      </p>
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:0.76rem;color:#e2e8f0;margin-bottom:16px;cursor:pointer;">
+        <input type="checkbox" id="age-confirm-check" style="width:18px;height:18px;accent-color:#10b981;" />
+        <span>I confirm I am 18+ and agree to play safely</span>
+      </label>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button id="age-enter-btn" style="padding:12px 24px;border-radius:999px;border:1px solid rgba(255,255,255,0.5);background:linear-gradient(180deg,#34d399,#059669);color:#fff;font-weight:900;font-size:0.82rem;letter-spacing:1px;cursor:pointer;">ENTER ARENA</button>
+        <button id="age-exit-btn" style="padding:12px 18px;border-radius:999px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#cbd5e1;font-weight:800;font-size:0.78rem;cursor:pointer;">EXIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera, 3D WebGL, FX & Cutscene Layers -->
   <video id="camera-back" autoplay playsinline muted></video>
   <canvas id="webgl-canvas"></canvas>
   <canvas id="fx-canvas"></canvas>
   <video id="cutscene-video" playsinline></video>
   <div id="vignette"></div>
-  <div id="finisher-overlay"></div>
 
-  <!-- Liquid Glass Tactical Lobby -->
+  <!-- Liquid Glass Lobby -->
   <div id="lobby-screen">
-    <header class="glass-nav">
-      <div class="nav-brand">✦ CURSED ARENA ULTRA</div>
-      <nav class="nav-pills">
-        <button class="nav-btn active" data-view="home" type="button">HOME</button>
-        <button class="nav-btn" data-view="armory" type="button">3D ARMORY</button>
-        <button class="nav-btn" data-view="pvp" type="button">2P ROOM</button>
-      </nav>
-      <div class="nav-chip" id="status-line">ULTRA 3D • ONLINE</div>
-    </header>
+    <nav class="glass-nav">
+      <div class="nav-brand">CURSED ARENA AR</div>
+      <div class="nav-pills">
+        <button class="nav-btn active" data-view="home">HOME</button>
+        <button class="nav-btn" data-view="armory">ARMORY</button>
+        <button class="nav-btn" data-view="pvp">8P SQUAD</button>
+      </div>
+      <div class="nav-chip">♂️ Sorcerer</div>
+    </nav>
 
     <!-- HOME VIEW -->
-    <section class="lobby-view active" id="view-home">
+    <section id="view-home" class="lobby-view active">
       <div class="home-left">
-        <div class="rarity-pill" id="home-rarity">MYTHIC 3D ARSENAL</div>
-        <h1 class="hero-title" id="home-gun-name">MYSTIC BLOOM</h1>
-        <p class="hero-sub" id="home-skin-charm">Lotus Petal Shader • Golden Dragon Charm • Orbital Finisher</p>
-        <!-- Live 3D Rotating Gun Viewport renders right here -->
+        <span id="home-rarity" class="rarity-pill">ASSAULT RIFLE • 40 DMG</span>
+        <h1 id="home-gun-name" class="hero-title">TACTICAL AK-47</h1>
+        <p id="home-skin-charm" class="hero-sub">PRIME LOTUS • ARCANE ORB • NOVA STRIKE</p>
         <div id="lobby-3d-stage"></div>
       </div>
 
-      <div class="home-right glass-panel">
+      <div class="home-right">
         <div class="mode-group">
-          <button class="mode-opt active" id="pick-laser" type="button">
+          <button id="pick-laser" class="mode-opt active">
             <span>🔫</span>
-            <div><strong>MODE 1: 3D GUN AR</strong><small>Shoot rivals with 3D guns &amp; real SFX</small></div>
+            <div>
+              <strong>3D TACTICAL AR</strong>
+              <small>Tap Fire • Hold 100K Machine Gun</small>
+            </div>
           </button>
-          <button class="mode-opt" id="pick-jutsu" type="button">
+          <button id="pick-jutsu" class="mode-opt">
             <span>🔮</span>
-            <div><strong>MODE 2: DUAL-CAM JUTSU</strong><small>Back AR + Top-Right Hand Tracker</small></div>
+            <div>
+              <strong>DUAL-CAM JUTSU AR</strong>
+              <small>9 Hand Signs • Full Cutscenes</small>
+            </div>
           </button>
         </div>
-
-        <button class="btn-play-glass" id="btn-play" type="button">LAUNCH AR ▶</button>
+        <button id="btn-play" class="btn-play-glass">LAUNCH AR</button>
       </div>
     </section>
 
-    <!-- 3D ARMORY VIEW -->
-    <section class="lobby-view" id="view-armory">
+    <!-- ARMORY VIEW -->
+    <section id="view-armory" class="lobby-view">
       <div class="armory-header">
         <div class="cat-pills">
-          <button class="sub-tab active" data-cat="guns" type="button">3D GUNS</button>
-          <button class="sub-tab" data-cat="skins" type="button">ULTRA SKINS</button>
-          <button class="sub-tab" data-cat="charms" type="button">3D CHARMS</button>
-          <button class="sub-tab" data-cat="finishers" type="button">FINISHERS</button>
+          <button class="sub-tab active" data-cat="guns">GUNS (30)</button>
+          <button class="sub-tab" data-cat="skins">SKINS (40)</button>
+          <button class="sub-tab" data-cat="charms">CHARMS (30)</button>
+          <button class="sub-tab" data-cat="finishers">FINISHERS</button>
         </div>
-        <div class="eq-label" id="armory-equipped-txt">EQUIPPED: MYSTIC BLOOM</div>
+        <div id="armory-equipped-txt" class="eq-label">EQUIPPED</div>
       </div>
-      <div class="cards-grid" id="armory-cards"></div>
+      <div id="armory-cards" class="cards-grid"></div>
     </section>
 
-    <!-- 2P PVP ROOM VIEW -->
-    <section class="lobby-view" id="view-pvp">
+    <!-- 8P MULTIPLAYER VIEW -->
+    <section id="view-pvp" class="lobby-view">
       <div class="pvp-glass-card">
-        <h3>⚔️ 2-PLAYER REAL-TIME AR BATTLE</h3>
+        <h3>⚡ 8-PLAYER ONLINE SQUAD ROOM</h3>
         <div class="pvp-row">
-          <button class="btn-glass-green" id="create-room-btn" type="button">CREATE 4-LETTER CODE</button>
-          <div class="code-box" id="room-code-display">----</div>
-          <input class="glass-input" id="join-code-input" maxlength="4" placeholder="CODE" />
-          <button class="btn-glass-blue" id="join-room-btn" type="button">JOIN</button>
+          <button id="create-room-btn" class="btn-glass-green">GENERATE 4-LETTER CODE</button>
+          <div id="room-code-display" class="code-box">----</div>
         </div>
-        <p id="pvp-msg">Share the 4-letter code with your friend, then go to HOME and tap LAUNCH AR.</p>
+        <div class="pvp-row">
+          <input id="join-code-input" class="glass-input" maxlength="4" placeholder="CODE" />
+          <button id="join-room-btn" class="btn-glass-blue">JOIN SQUAD</button>
+        </div>
+        <p id="pvp-msg">Generate a code or enter a friend's 4-letter code to connect up to 8 players.</p>
       </div>
     </section>
   </div>
@@ -94,56 +124,80 @@
     <div class="hud-top">
       <div class="hp-pill">
         <span>YOU</span>
-        <div class="hp-bar-bg"><div class="hp-fill you" id="hp-bar"></div></div>
-        <strong id="hp-text">100</strong>
+        <div class="hp-bar-bg"><div id="hp-bar" class="hp-fill you"></div></div>
+        <span id="hp-text">100</span>
       </div>
-      <div class="kills-pill" id="kills-pill">0 KILLS</div>
+      <div id="kills-pill" class="kills-pill">0 KILLS</div>
       <div class="hp-pill">
         <span>FOE</span>
-        <div class="hp-bar-bg"><div class="hp-fill foe" id="foe-bar"></div></div>
-        <strong id="foe-text">100</strong>
+        <div class="hp-bar-bg"><div id="foe-bar" class="hp-fill foe"></div></div>
+        <span id="foe-text">100</span>
       </div>
-      <button class="glass-mini-btn" id="rec-btn" type="button">⏺ <span id="rec-label">REC</span></button>
-      <button class="glass-exit-btn" id="exit-btn" type="button">EXIT</button>
+      <button id="rec-btn" class="glass-mini-btn">⏺ <span id="rec-label">REC</span></button>
+      <button id="exit-btn" class="glass-exit-btn">EXIT</button>
     </div>
 
-    <!-- Top-Right Front Camera Mini-Player (Active in Jutsu Mode!) -->
+    <!-- Top-Right Front Camera Picture-in-Picture -->
     <div id="pip-wrapper">
       <video id="camera-front" autoplay playsinline muted></video>
       <canvas id="pip-canvas"></canvas>
-      <div class="pip-badge" id="gesture-readout">👋 SHOW HAND SIGN</div>
+      <div id="gesture-readout" class="pip-badge">FRONT CAM READY</div>
     </div>
 
+    <!-- Crosshair -->
     <div id="crosshair">
       <div class="ch-ring"></div>
       <div class="ch-dot"></div>
     </div>
 
-    <div id="toast-banner"></div>
-
-    <!-- Mode 1: Curved Liquid Glass AIM / FIRE / RELOAD Controls -->
+    <!-- Mode 1 Controls -->
     <div id="fps-controls">
-      <button class="glass-orb btn-aim" id="btn-aim" type="button">AIM</button>
+      <button id="btn-aim" class="glass-orb btn-aim">AIM</button>
       <div class="fire-cluster">
-        <div class="ammo-pill" id="ammo-display">30 / ∞</div>
-        <button class="glass-reload" id="btn-reload" type="button">↻</button>
-        <button class="glass-orb btn-fire" id="btn-fire" type="button">FIRE</button>
+        <div id="ammo-display" class="ammo-pill">30 / ∞</div>
+        <button id="btn-reload" class="glass-reload">↻</button>
+        <button id="btn-fire" class="glass-orb btn-fire">FIRE</button>
       </div>
     </div>
 
-    <!-- Mode 2: Curved Liquid Glass Jutsu Gesture Dock -->
-    <div id="jutsu-dock">
-      <button class="j-pill" data-j="demon" type="button">👌 WATER SLASH</button>
-      <button class="j-pill" data-j="pull" type="button">👍 UNIV. PULL</button>
-      <button class="j-pill" data-j="domain" type="button">🫰 DOMAIN EXP.</button>
-      <button class="j-pill" data-j="kame" type="button">🖐️ KAMEHAMEHA</button>
-      <button class="j-pill" data-j="chidori" type="button">✌️ CHIDORI</button>
-      <button class="j-pill" data-j="purple" type="button">☝️ PURPLE</button>
-    </div>
+    <!-- Mode 2 Jutsu Dock -->
+    <div id="jutsu-dock"></div>
   </div>
 
-  <script src="https://unpkg.com"></script>
-  <script src="https://unpkg.com"></script>
+  <div id="toast-banner"></div>
+  <div id="finisher-overlay"></div>
+
+  <!-- 18+ Gate Controller -->
+  <script>
+    (function () {
+      var gate = document.getElementById("age-gate");
+      var check = document.getElementById("age-confirm-check");
+      var enter = document.getElementById("age-enter-btn");
+      var exit = document.getElementById("age-exit-btn");
+
+      if (localStorage.getItem("ca_age_verified") === "true" && gate) {
+        gate.style.display = "none";
+      }
+
+      if (enter) {
+        enter.onclick = function () {
+          if (!check.checked) {
+            alert("Please tick the checkbox to confirm you are 18+ and agree to play safely.");
+            return;
+          }
+          localStorage.setItem("ca_age_verified", "true");
+          gate.style.display = "none";
+        };
+      }
+
+      if (exit) {
+        exit.onclick = function () {
+          window.location.href = "https://google.com";
+        };
+      }
+    })();
+  </script>
+
   <script src="./game.js"></script>
 </body>
 </html>
